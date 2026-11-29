@@ -7,14 +7,18 @@
   margin-right: auto;
 }
 
+/*
 @media (max-width: 560px) {
   :global(.workspacePagination) {
     justify-content: flex-start;
   }
 }
+*/
 
+/*
 @media (max-width: 560px) {
   :global(.workspacePagination > span) {
     width: 100%;
   }
 }
+*/

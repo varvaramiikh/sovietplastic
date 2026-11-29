@@ -2,9 +2,11 @@
 
 :global(.siteOpt:hover){background:#F8FAFD;color:#1B2A41}
 
+/*
 @media (max-width:767px) {
   :global(.siteOpt) { white-space:normal; height:auto; min-height:44px; }
 }
+*/
 
 :global(.spWrapGroup6.spWrapGroup6) {
   display: flex;

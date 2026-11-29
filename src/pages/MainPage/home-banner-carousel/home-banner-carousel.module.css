@@ -18,17 +18,23 @@
 
 :global(.homeDot:hover){background:#A9B9D2}
 
+/*
 @media (max-width:900px) {
   :global(.homeCarousel){flex:none;height:300px}
 }
+*/
 
+/*
 @media (min-width:768px) and (max-width:1024px) {
   :global(.homeCarousel) { height: 320px; }
 }
+*/
 
+/*
 @media (max-width:767px) {
   :global(.homeCarousel) { height: 350px; min-height: 0; }
 }
+*/
 
 :global(.kWrapLayout.kWrapLayout) {
   margin-top: 16px;

@@ -24,34 +24,50 @@
 
 :global(.photoThumbnails:focus-visible),:global(.photoThumbnail:focus-visible){outline:2px solid #4E6488;outline-offset:-2px}
 
+/*
 @media (max-width:900px) {
   :global(.photoThumbnail){flex-basis:84px}
 }
+*/
 
+/*
 @media (max-width:900px) {
   :global(.thumbnailPanel){order:1}
 }
+*/
 
+/*
 @media (max-width:900px) {
   :global(.photoThumbnails){flex-direction:row;flex-wrap:wrap;max-height:230px}
 }
+*/
 
+/*
 @media (max-width:1024px) {
   :global(.thumbnailPanel) { order:1; width:100%; }
 }
+*/
 
+/*
 @media (max-width:1024px) {
   :global(.photoThumbnails) { flex-direction:row; flex-wrap:wrap; max-height:230px; }
 }
+*/
 
+/*
 @media (max-width:1024px) {
   :global(.photoThumbnail) { flex:0 0 84px; }
 }
+*/
 
+/*
 @media (max-width:480px) {
   :global(.photoThumbnail) { width:64px; height:80px; flex-basis:64px; }
 }
+*/
 
+/*
 @media (max-width:480px) {
   :global(.photoThumbnails) { max-height:180px; gap:8px; }
 }
+*/

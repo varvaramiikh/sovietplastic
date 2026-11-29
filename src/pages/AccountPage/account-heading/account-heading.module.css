@@ -1,12 +1,16 @@
 :global(.siteWho){display:flex;align-items:center;gap:16px}
 
+/*
 @media (max-width:767px) {
   :global(.siteWho) { flex-wrap:wrap; }
 }
+*/
 
+/*
 @media (max-width:767px) {
   :global(.siteWho > div) { min-width:0; overflow-wrap:anywhere; }
 }
+*/
 
 :global(.spWrapGroup2.spWrapGroup2) {
   display: flex;

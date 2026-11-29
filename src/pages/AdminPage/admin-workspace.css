@@ -164,6 +164,7 @@
 .workspaceModal .workspaceActions {
   margin-top: 24px;
 }
+/*
 @media (max-width: 900px) {
   .adminWorkspace .adminApp {
     grid-template-columns: minmax(0, 1fr);
@@ -179,6 +180,7 @@
     height: 420px;
   }
 }
+*/
 
 .workspaceVisibility { display: inline-flex; padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .isPublished { color: #245c41; background: #dcefe3; }
@@ -186,12 +188,16 @@
 
 
 .adminWorkspace .adminApp > *, .adminWorkspace .adminMain { min-width:0; }
+/*
 @media (min-width:901px) and (max-width:1024px) {
   .adminWorkspace .adminApp { grid-template-columns:minmax(0,1fr); }
   .adminWorkspace .adminMain { padding:28px 24px 80px; }
 }
+*/
+/*
 @media (max-width:767px) {
   .workspaceGrid, .workspaceFigurePreview { grid-template-columns:minmax(0,1fr); }
   .workspaceToolbar > *, .workspacePagination > *, .workspaceActions > * { max-width:100%; }
   .workspaceFigurePreview img { height:auto; max-height:480px; }
 }
+*/

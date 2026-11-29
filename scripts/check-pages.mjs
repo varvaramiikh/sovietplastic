@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { createRequire } from 'node:module';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 for (const base of ['/', '/sovietplastic/']) {
  const result = await build({ stdin: { contents: `export { publicUrl, routePath, isStaticDemo } from './src/shared/lib/urls.ts';`, resolveDir: process.cwd() }, bundle: true, format: 'cjs', platform: 'node', write: false, define: { 'import.meta.env': JSON.stringify({ BASE_URL: base, VITE_STATIC_DEMO: base !== '/' ? 'true' : 'false' }) } });
@@ -22,4 +22,11 @@ for (const route of routes) {
  assert.ok(html.includes('/sovietplastic/assets/'));
 }
 for (const file of ['404.html', '.nojekyll', 'images/logo-accent.svg']) assert.ok(existsSync('dist/' + file));
-console.log('OK: root and repository URL handling, external URLs, all static route entry points and built assets.');
+const stylesheets = readdirSync('dist/assets')
+  .filter(file => file.endsWith('.css'))
+  .map(file => readFileSync('dist/assets/' + file, 'utf8'))
+  .join('\n');
+for (const selector of ['.siteHeaderLayout.siteHeaderLayout', '.slideTrack', '.homeDots']) {
+  assert.ok(stylesheets.includes(`${selector}{`), `Missing component styles for ${selector}`);
+}
+console.log('OK: root and repository URL handling, static route entry points, assets and component styles.');

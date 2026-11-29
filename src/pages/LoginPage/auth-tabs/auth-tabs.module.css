@@ -4,13 +4,17 @@
 
 :global(.siteTab:hover){color:#1B2A41}
 
+/*
 @media (max-width:767px) {
   :global(.siteTabs) { gap:20px; }
 }
+*/
 
+/*
 @media (max-width:767px) {
   :global(.siteTab) { font-size:12px; letter-spacing:.08em; }
 }
+*/
 
 :global(.spTabsLayout.spTabsLayout) {
   margin-top: 40px;

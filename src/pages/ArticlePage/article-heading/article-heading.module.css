@@ -4,9 +4,11 @@
 
 :global(.articleCover img) { display:block; width:100%; height:auto; }
 
+/*
 @media (max-width:767px) {
   :global(.siteText h1:not(.articleTitle)) { font-size:clamp(28px,6.5vw,42px) !important; line-height:1.1 !important; }
 }
+*/
 
 :global(.spTextText.spTextText) {
   color: #4E6488;

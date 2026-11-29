@@ -1,24 +1,34 @@
 :global(.homeWhat){display:grid;grid-template-columns:minmax(0,546fr) minmax(0,138fr) minmax(0,660fr);align-items:stretch}
 
+/*
 @media (max-width:900px) {
   :global(.homeSp){display:none}
 }
+*/
 
+/*
 @media (min-width:768px) and (max-width:1024px) {
   :global(.homeWhat) { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 28px; }
 }
+*/
 
+/*
 @media (min-width:768px) and (max-width:1024px) {
   :global(.homeSp) { display: none; }
 }
+*/
 
+/*
 @media (max-width:767px) {
   :global(.homeWhat > div:last-child) { height: 360px !important; }
 }
+*/
 
+/*
 @media (max-width:767px) {
   :global(.homeWhat p) { font-size: 18px !important; line-height: 1.6 !important; }
 }
+*/
 
 :global(.kWrapLayout3.kWrapLayout3) {
   margin-top: 88px;

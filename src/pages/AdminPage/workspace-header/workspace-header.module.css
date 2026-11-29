@@ -3,18 +3,23 @@
   font-size: 14px;
 }
 
+/*
 @media (max-width: 900px) {
   :global(.workspaceTopActions) {
     gap: 12px;
   }
 }
+*/
 
+/*
 @media (max-width: 900px) {
   :global(.workspaceTopbar .adminToplink) {
     font-size: 12px;
   }
 }
+*/
 
+/*
 @media (max-width: 560px) {
   :global(.adminWorkspace .adminTopbar) {
     height: auto;
@@ -23,9 +28,12 @@
     flex-wrap: wrap;
   }
 }
+*/
 
+/*
 @media (max-width: 560px) {
   :global(.workspaceTopActions) {
     font-size: 12px;
   }
 }
+*/

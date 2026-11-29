@@ -16,12 +16,17 @@ h1, h2, h3, p, dd { overflow-wrap: anywhere; }
 nav[aria-label="Навигационная цепочка"] { flex-wrap: wrap; line-height: 1.6; }
 .siteText { overflow-wrap: anywhere; }
 
+/*
 @media (min-width: 1920px) {
   :root { --page-gutter: max(64px, calc((100vw - 1680px) / 2)); }
 }
+*/
+/*
 @media (min-width: 1025px) and (max-width: 1279px) {
   :root { --page-gutter: 32px; }
 }
+*/
+/*
 @media (max-width: 1024px) {
   :root { --page-gutter: 24px; }
   .siteHeader > div { align-items: flex-start !important; }
@@ -29,6 +34,8 @@ nav[aria-label="Навигационная цепочка"] { flex-wrap: wrap; l
   .siteHeader nav { gap: 20px !important; }
   .siteFooter nav { gap: 24px !important; }
 }
+*/
+/*
 @media (max-width: 767px) {
   :root { --page-gutter: 20px; }
   .siteHeader > div { gap: 12px !important; }
@@ -45,6 +52,8 @@ nav[aria-label="Навигационная цепочка"] { flex-wrap: wrap; l
   main > .pageContainer, main > article > header.pageContainer { padding-top: 32px !important; }
   .siteText p { font-size: 17px !important; line-height: 1.65 !important; }
 }
+*/
+/*
 @media (max-width: 480px) {
   :root { --page-gutter: 16px; }
   .siteHeader > div > a { font-size: 18px !important; }
@@ -52,3 +61,4 @@ nav[aria-label="Навигационная цепочка"] { flex-wrap: wrap; l
   .siteHeader nav { gap: 8px 12px !important; }
   .siteFooter > div > a { gap: 8px !important; }
 }
+*/

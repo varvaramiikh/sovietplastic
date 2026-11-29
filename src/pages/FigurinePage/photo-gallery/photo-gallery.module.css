@@ -8,25 +8,35 @@
 
 :global(.siteGalleryStage){flex:1;max-width:512px;aspect-ratio:4 / 5}
 
+/*
 @media (max-width:900px) {
   :global(.photoGallery){flex-direction:column;align-items:stretch}
 }
+*/
 
+/*
 @media (max-width:900px) {
   :global(.siteGalleryStage){flex:none;width:100%;height:auto}
 }
+*/
 
+/*
 @media (min-width:1025px) and (max-width:1279px) {
   :global(.photoGallery) { gap:16px; }
 }
+*/
 
+/*
 @media (max-width:1024px) {
   :global(.photoGallery) { flex-direction:column; align-items:stretch; gap:16px; }
 }
+*/
 
+/*
 @media (max-width:1024px) {
   :global(.siteGalleryStage) { flex:none; width:100%; max-width:640px; height:auto; margin-inline:auto; }
 }
+*/
 
 :global(.spGalleryStageLayout.spGalleryStageLayout) {
   position: relative;

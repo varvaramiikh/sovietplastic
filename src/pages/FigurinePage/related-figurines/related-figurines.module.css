@@ -1,20 +1,28 @@
 :global(.siteMore){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
 
+/*
 @media (max-width:900px) {
   :global(.siteMore){grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
 }
+*/
 
+/*
 @media (min-width:1025px) and (max-width:1279px) {
   :global(.siteMore) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
 }
+*/
 
+/*
 @media (max-width:1024px) {
   :global(.siteMore) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
 }
+*/
 
+/*
 @media (max-width:480px) {
   :global(.siteMore) { grid-template-columns:minmax(0,1fr); }
 }
+*/
 
 :global(.spWrapLayout3.spWrapLayout3) {
   padding: 88px 48px 0;

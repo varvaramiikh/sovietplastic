@@ -42,16 +42,20 @@
   padding: 0;
 }
 
+/*
 @media (max-width: 560px) {
   :global(.workspaceColumns > div) {
     right: auto;
     left: 0;
   }
 }
+*/
 
+/*
 @media (max-width: 560px) {
   :global(.workspaceSearch) {
     min-width: 0;
     width: 100%;
   }
 }
+*/
