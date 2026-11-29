@@ -1,0 +1,15 @@
+import CategoryFilter from './category-filter/category-filter';
+import TagFilter from './tag-filter/tag-filter';
+import { type CatalogFiltersProps } from './catalog-filters.logic';
+import './catalog-filters.module.css';
+
+export default function CatalogFilters({ model: $v }: CatalogFiltersProps) {
+  return (
+    <>
+      <div aria-label="Фильтры" role="group" className="siteFilters">
+        <CategoryFilter model={{ kinds: $v?.kinds }} />
+        <TagFilter model={{ tagOpts: $v?.tagOpts }} />
+      </div>
+    </>
+  );
+}

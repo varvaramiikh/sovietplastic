@@ -1,0 +1,7 @@
+:global(.siteForgot) { background: transparent; border: 0; color: #1B2A41; text-decoration: underline; cursor: pointer; font: inherit; align-self: flex-start; }
+
+:global(.spAuthText3.spAuthText3) {
+  margin: 0;
+  font-size: 15px;
+  color: #9A4A50;
+}

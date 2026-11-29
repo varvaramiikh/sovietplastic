@@ -1,0 +1,15 @@
+.button {
+  --bookmarkFill: #fff;
+  --bookmarkStroke: #252932;
+}
+
+.button.isLiked {
+  --bookmarkFill: #d6b85a;
+  --bookmarkStroke: #d6b85a;
+}
+
+.icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}

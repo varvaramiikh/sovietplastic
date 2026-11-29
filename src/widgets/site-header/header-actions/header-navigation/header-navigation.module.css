@@ -1,0 +1,25 @@
+:global(.siteHeaderNavigation.siteHeaderNavigation) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 38px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:global(.spNavlinkLayout.spNavlinkLayout) {
+  position: relative;
+  padding: 6px 0;
+  color: #252932;
+  text-decoration: none;
+}
+
+:global(.spNavlinkLabel.spNavlinkLabel) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: #A9B9D2;
+}

@@ -1,0 +1,17 @@
+.button {
+  --checkFill: #fff;
+  --checkStroke: #252932;
+  --tickStroke: #252932;
+}
+
+.button.isCollected {
+  --checkFill: #7d9584;
+  --checkStroke: #7d9584;
+  --tickStroke: #fff;
+}
+
+.icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}

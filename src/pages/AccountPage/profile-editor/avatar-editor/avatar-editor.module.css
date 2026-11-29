@@ -1,0 +1,36 @@
+:global(.spDrawerGroup.spDrawerGroup) {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+:global(.spAvaLayout2.spAvaLayout2) {
+  width: 96px;
+  height: 96px;
+}
+
+:global(.spAvaImage2.spAvaImage2) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:global(.spDrawerGroup2.spDrawerGroup2) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+:global(.spGhostLayout2.spGhostLayout2) {
+  position: relative;
+  overflow: hidden;
+}
+
+:global(.spGhostInput.spGhostInput) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}

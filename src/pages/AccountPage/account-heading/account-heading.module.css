@@ -1,0 +1,76 @@
+:global(.siteWho){display:flex;align-items:center;gap:16px}
+
+@media (max-width:767px) {
+  :global(.siteWho) { flex-wrap:wrap; }
+}
+
+@media (max-width:767px) {
+  :global(.siteWho > div) { min-width:0; overflow-wrap:anywhere; }
+}
+
+:global(.spWrapGroup2.spWrapGroup2) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+:global(.spWrapText3.spWrapText3) {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4E6488;
+}
+
+:global(.spWrapTitle.spWrapTitle) {
+  margin: 16px 0 0;
+  font-size: clamp(48px, 7vw, 104px);
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+:global(.spAvaLayout.spAvaLayout) {
+  width: 56px;
+  height: 56px;
+}
+
+:global(.spAvaImage.spAvaImage) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+:global(.spWhoGroup.spWhoGroup) {
+  min-width: 0;
+}
+
+:global(.spWhoText.spWhoText) {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+:global(.spWhoText2.spWhoText2) {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #4E6488;
+}
+
+:global(.spGhostLayout.spGhostLayout) {
+  margin-left: 8px;
+  gap: 10px;
+}
+
+:global(.spBtnLayout2.spBtnLayout2) {
+  height: 40px;
+  padding: 0 16px;
+  gap: 10px;
+  text-decoration: none;
+}

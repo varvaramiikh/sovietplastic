@@ -1,0 +1,108 @@
+:global(.spWrapLayout4.spWrapLayout4) {
+  padding: 64px 48px 0;
+}
+
+:global(.spTextHeading2.spTextHeading2) {
+  margin: 64px 0 18px;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+:global(.spTextFigure3.spTextFigure3) {
+  margin: 40px 0;
+}
+
+:global(.spTextGroup.spTextGroup) {
+  height: 440px;
+  background: #C9D5E5;
+  position: relative;
+  overflow: hidden;
+}
+
+:global(.spTextImage2.spTextImage2) {
+  position: absolute;
+  left: 50%;
+  top: 50px;
+  height: 620px;
+  width: auto;
+  transform: translateX(-50%);
+}
+
+:global(.spTextCaption.spTextCaption) {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #4E6488;
+}
+
+:global(.spTextSubheading.spTextSubheading) {
+  margin: 48px 0 14px;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+:global(.spTextEmphasis.spTextEmphasis) {
+  font-weight: 600;
+}
+
+:global(.spTextText12.spTextText12) {
+  margin: 32px 0;
+  padding-left: 22px;
+  border-left: 2px solid #A9B9D2;
+  font-size: 18px;
+  line-height: 29px;
+  color: #3E4A60;
+}
+
+:global(.spTextList.spTextList) {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 19px;
+  line-height: 29px;
+}
+
+:global(.spTextListItem.spTextListItem) {
+  display: flex;
+  gap: 16px;
+}
+
+:global(.spTextLabel.spTextLabel) {
+  flex: none;
+  margin-top: 13px;
+  width: 14px;
+  height: 2px;
+  background: #A9B9D2;
+}
+
+:global(.spTextListItem2.spTextListItem2) {
+  display: flex;
+  gap: 16px;
+}
+
+:global(.spTextLabel2.spTextLabel2) {
+  flex: none;
+  margin-top: 13px;
+  width: 14px;
+  height: 2px;
+  background: #A9B9D2;
+}
+
+:global(.spTextListItem3.spTextListItem3) {
+  display: flex;
+  gap: 16px;
+}
+
+:global(.spTextLabel3.spTextLabel3) {
+  flex: none;
+  margin-top: 13px;
+  width: 14px;
+  height: 2px;
+  background: #A9B9D2;
+}

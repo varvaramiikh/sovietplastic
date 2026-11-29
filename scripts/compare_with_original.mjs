@@ -1,8 +1,3 @@
-/*
- * Сверка перенесённой разметки с исходной: все тексты, классы, подписи aria-label, адреса картинок
- * и inline-стили из original-export/project/*.dc.html должны найтись в соответствующих файлах src/.
- * Запуск: node scripts/compare_with_original.mjs
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +8,10 @@ const pages = ['Main', 'Catalog', 'Figurine', 'Carbolite', 'Materials', 'Article
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 let total = 0, missing = 0;
 for (const p of pages) {
-  const dir = path.join(ROOT, 'src', ['SiteHeader', 'SiteFooter'].includes(p) ? 'components' : 'pages', p);
+  const widget = { SiteHeader: 'site-header', SiteFooter: 'site-footer' }[p];
+  const dir = widget
+    ? path.join(ROOT, 'src', 'widgets', widget)
+    : path.join(ROOT, 'src', 'pages', p + 'Page');
   const files = [];
   const walk = (d) => { for (const f of fs.readdirSync(d)) { const q = path.join(d, f); fs.statSync(q).isDirectory() ? walk(q) : files.push(q); } };
   walk(dir);
@@ -22,14 +20,16 @@ for (const p of pages) {
     const file = files[i];
     if (!/\.(tsx?|css)$/.test(file)) continue;
     const source = fs.readFileSync(file, 'utf8');
-    const refs = [...source.matchAll(/(?:from\s+|import\s+|@import\s+)["'](\.[^"']+)["']/g)];
+    const refs = [...source.matchAll(/(?:from\s+|import\s+|@import\s+)["']((?:\.|@\/)[^"']+)["']/g)];
     for (const match of refs) {
-      const base = path.resolve(path.dirname(file), match[1].split('?')[0]);
+      const specifier = match[1].split('?')[0];
+      const base = specifier.startsWith('@/')
+        ? path.resolve(ROOT, 'src', specifier.slice(2))
+        : path.resolve(path.dirname(file), specifier);
       const target = [base, base + '.ts', base + '.tsx', base + '.css'].find(p => fs.existsSync(p) && fs.statSync(p).isFile());
       if (target && !visited.has(target)) { visited.add(target); files.push(target); }
     }
   }
-  // исходник разметки: JSX-текст и строки JSON; убираем экранирование и переносы строк форматтера
   const viewSrc = files.filter((f) => /\.(tsx|css)$/.test(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   const hay = norm(viewSrc.replace(/\\"/g, '"').replace(/\{" "\}/g, ' ').replace(/\{'\s'\}/g, ' '));
   const doc = parse(fs.readFileSync(path.join(ROOT, 'original-export', 'project', p + '.dc.html'), 'utf8'));

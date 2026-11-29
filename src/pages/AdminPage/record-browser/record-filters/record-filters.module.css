@@ -1,0 +1,57 @@
+:global(.workspaceToolbar) {
+  margin: 28px 0 20px;
+}
+
+:global(.workspaceSearch) {
+  min-width: 240px;
+  flex: 1;
+}
+
+:global(.workspaceColumns) {
+  position: relative;
+}
+
+:global(.workspaceColumns summary) {
+  list-style: none;
+  cursor: pointer;
+}
+
+:global(.workspaceColumns > div) {
+  position: absolute;
+  right: 0;
+  top: 50px;
+  z-index: 20;
+  min-width: 230px;
+  background: #fff;
+  border: 1px solid #c9d1db;
+  border-radius: 6px;
+  padding: 14px;
+  box-shadow: 0 8px 24px #1b2a4114;
+}
+
+:global(.workspaceColumns label) {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: 10px;
+  padding: 8px;
+}
+
+:global(.workspaceColumns label input) {
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 560px) {
+  :global(.workspaceColumns > div) {
+    right: auto;
+    left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  :global(.workspaceSearch) {
+    min-width: 0;
+    width: 100%;
+  }
+}

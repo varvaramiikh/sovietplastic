@@ -1,0 +1,70 @@
+:global(.workspaceTableWrap) {
+  overflow-x: auto;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+}
+
+:global(.workspaceTable) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+:global(.workspaceTable th),
+:global(.workspaceTable td) {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e6eaf0;
+  vertical-align: middle;
+}
+
+:global(.workspaceTable th) {
+  white-space: nowrap;
+  font-weight: 500;
+  background: #f8fafd;
+  color: #4e6488;
+}
+
+:global(.workspaceTable th button) {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+:global(.workspaceTable td) {
+  min-width: 85px;
+}
+
+:global(.workspaceTable td:last-child) {
+  white-space: nowrap;
+}
+
+:global(.workspaceRowTitle) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #1b2a41;
+  text-align: left;
+  cursor: pointer;
+  min-width: 180px;
+}
+
+:global(.workspaceThumb) {
+  width: 54px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+:global(.workspaceBannerThumb) {
+  width: 140px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+:global(.workspaceEmpty) {
+  padding: 24px;
+}

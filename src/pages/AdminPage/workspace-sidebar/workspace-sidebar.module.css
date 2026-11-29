@@ -1,0 +1,28 @@
+@media (max-width: 900px) {
+  :global(.adminWorkspace .adminSide) {
+    position: static;
+    height: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  :global(.adminWorkspace .adminNav) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  :global(.adminWorkspace .adminNav) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width:901px) and (max-width:1024px) {
+  :global(.adminWorkspace .adminSide) { position:static; height:auto; }
+}
+
+@media (min-width:901px) and (max-width:1024px) {
+  :global(.adminWorkspace .adminNav) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+}

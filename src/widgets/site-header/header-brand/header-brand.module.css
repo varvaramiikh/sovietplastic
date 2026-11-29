@@ -1,0 +1,15 @@
+:global(.siteHeaderLink.siteHeaderLink) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #252932;
+  text-decoration: none;
+}
+
+:global(.siteHeaderImage.siteHeaderImage) {
+  height: 38px;
+  width: auto;
+}

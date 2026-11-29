@@ -1,0 +1,6 @@
+:global(.spDrawerGroup3.spDrawerGroup3) {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}

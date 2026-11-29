@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve, sep } from 'node:path';
+import { spawn } from 'node:child_process';
+import { chromium } from '../.qa-tools/node_modules/playwright/index.mjs';
+
+process.env.NODE_ENV = 'test';
+delete process.env.DB_HOST;
+process.env.SMTP_USER = 'test@example.invalid';
+process.env.SMTP_PASS = 'test-only';
+const base = 'http://127.0.0.1:5182';
+process.env.APP_ORIGIN = base;
+const directory = mkdtempSync(join(tmpdir(), 'karbolit-email-ui-'));
+process.env.AUTH_DATA_DIR = directory;
+const { server, mail, userStore } = await import('../wserver/server.mjs');
+let sent, browser, vite;
+mail.sendMail = async message => { sent = message; return {}; };
+const out = '.qa-tools/reports/qa-2026-11-27/email-stages';
+mkdirSync(out, { recursive: true });
+const results = [], errors = [];
+const db = { v: 2, figures: [], photos: [], kinds: [], authors: [], tags: [], figureTags: [], infos: [], materialFiles: [], banners: [] };
+try {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const api = 'http://127.0.0.1:' + server.address().port;
+  vite = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5182'], { stdio: 'ignore', env: { ...process.env, NODE_ENV: 'development', VITE_STATIC_DEMO: 'false' } });
+  let ready = false;
+  for (let i = 0; i < 60; i++) { try { if ((await fetch(base)).ok) { ready = true; break; } } catch {} await new Promise(r => setTimeout(r, 250)); }
+  assert.ok(ready);
+  browser = await chromium.launch({ headless: true, executablePath: process.env.QA_CHROMIUM || 'C:/Users/varva/AppData/Local/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-win64/chrome-headless-shell.exe' });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
+  await context.route(url => url.pathname.startsWith('/api/'), async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.startsWith('/api/auth/')) {
+      const headers = { ...route.request().headers(), origin: base };
+      delete headers.host;
+      const response = await route.fetch({ url: api + path, headers });
+      return route.fulfill({ response });
+    }
+    return route.fulfill({ json: path.includes('/collection') ? { collection: { entries: {} } } : { db } });
+  });
+  const page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  const submit = () => page.locator('form button[type=submit]').click();
+  const fields = async expected => assert.deepEqual(await page.locator('form input').evaluateAll(inputs => inputs.map(input => input.id)), expected);
+  const shot = async name => { assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await page.screenshot({ path: out + '/' + name + '.png', fullPage: true }); };
+  await page.goto(base + '/login?mode=register');
+  await page.locator('#f-email').waitFor();
+  await fields(['f-email']);
+  results.push('Registration starts with email only');
+  const email = 'browser@example.invalid', password = 'BrowserPassword123!';
+  await page.locator('#f-email').fill(email);
+  await submit();
+  await page.locator('#f-code').waitFor();
+  await fields(['f-code']);
+  assert.equal(await userStore.findByEmail(email), undefined);
+  await shot('registration-code');
+  results.push('Registration code page has no email or password fields; account does not exist');
+  const code = sent.text.match(/\d{6}/)[0];
+  await page.locator('#f-code').fill('000000'); await submit();
+  await page.getByRole('alert').waitFor();
+  await fields(['f-code']);
+  await page.locator('#f-code').fill(code); await submit();
+  await page.locator('#f-name').waitFor();
+  await fields(['f-name', 'f-pass', 'f-pass2']);
+  assert.equal(await userStore.findByEmail(email), undefined);
+  await shot('registration-details');
+  results.push('Correct registration code unlocks account details without creating a user yet');
+  await page.locator('#f-name').fill('Проверка');
+  await page.locator('#f-pass').fill(password);
+  await page.locator('#f-pass2').fill(password);
+  await submit(); await page.waitForURL('**/account');
+  assert.ok(await userStore.findByEmail(email));
+  results.push('Account created only after verified email and completed details');
+  await context.clearCookies();
+  await page.goto(base + '/login');
+  await page.getByRole('button', { name: 'Забыли пароль?', exact: true }).click();
+  await fields(['f-email']);
+  await page.locator('#f-email').fill(email); await submit();
+  await page.locator('#f-code').waitFor();
+  await fields(['f-code']);
+  const resetCode = sent.text.match(/\d{6}/)[0];
+  await page.setViewportSize({ width: 320, height: 900 });
+  await shot('reset-code-mobile');
+  await page.locator('#f-code').fill('000000'); await submit();
+  await page.getByRole('alert').waitFor();
+  await fields(['f-code']);
+  results.push('Recovery verifies code alone; invalid code does not reveal password fields');
+  await page.locator('#f-code').fill(resetCode); await submit();
+  await page.locator('#f-pass').waitFor();
+  await fields(['f-pass', 'f-pass2']);
+  await shot('reset-password-mobile');
+  results.push('Recovery password page has password and confirmation only');
+  await page.locator('#f-pass').fill('NewBrowserPassword123!');
+  await page.locator('#f-pass2').fill('different'); await submit();
+  await page.getByRole('alert').waitFor();
+  await page.locator('#f-pass2').fill('NewBrowserPassword123!'); await submit();
+  await page.locator('#f-email').waitFor();
+  const login = async value => {
+    const response = await fetch(api + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: value }) });
+    return response.status;
+  };
+  assert.equal(await login(password), 401);
+  assert.equal(await login('NewBrowserPassword123!'), 200);
+  results.push('Password mismatch stays on form; successful reset changes password');
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ passed: results.length, errors }, null, 2));
+} catch (e) { console.error(e); results.push({ error: e.message }); process.exitCode = 1; }
+finally {
+  await browser?.close(); vite?.kill();
+  if (server.listening) await new Promise(resolve => server.close(resolve));
+  if (!resolve(directory).startsWith(resolve(tmpdir()) + sep + 'karbolit-email-ui-')) throw Error('Unexpected fixture path');
+  rmSync(directory, { recursive: true, force: true });
+  writeFileSync(out + '/browser-results.json', JSON.stringify({ method: 'Real auth API, isolated JSON store and intercepted SMTP; no real email or database changes', results, errors }, null, 2));
+}

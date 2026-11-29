@@ -1,0 +1,36 @@
+:global(.siteModalBox #gate-title) {
+  padding-right: 40px;
+}
+
+:global(.authRequiredModalGateTitle.authRequiredModalGateTitle) {
+  margin: 0;
+  padding-right: 40px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+:global(.authRequiredModalText.authRequiredModalText) {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: #3E4A60;
+}
+
+:global(.authRequiredModalGroup.authRequiredModalGroup) {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+:global(.spMbtnLayout.spMbtnLayout) {
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+:global(.spMlinkLayout.spMlinkLayout) {
+  text-decoration: none;
+}

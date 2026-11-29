@@ -1,0 +1,5 @@
+:global(.siteHeaderGroup2.siteHeaderGroup2) {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}

@@ -1,0 +1,73 @@
+
+body{margin:0;background:#FFFFFF}
+a,button{transition:color .2s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+a svg{transition:transform .2s ease}a:hover>svg{transform:translateX(3px)}
+@keyframes sp-rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@supports (animation-timeline: view()){article{animation:sp-rise linear both;animation-timeline:view();animation-range:entry 0% entry 30%}}
+.navLink{position:relative}.navLink::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;opacity:0}.navLink:hover::after{opacity:1}header .navLink::after{background:#1B2A41}
+button[aria-haspopup="listbox"]:hover{border-color:#1B2A41!important;background:#F8FAFD!important}
+.siteFootbtn:hover{background:rgba(169,185,210,.16)!important}
+button{transition:transform .15s ease,color .2s ease,background-color .2s ease,border-color .2s ease}button:active:not([aria-label="Закрыть окно"]):not([aria-label="Закрыть список"]){transform:scale(.96)}
+article figure img{transition:transform .5s ease}article:hover figure img{transform:scale(1.04)}
+button.primary:hover,a.primary:hover{background:#2C3F5E!important;border-color:#2C3F5E!important}
+button.outlined:hover,button.lightOutline:hover{background:#F8FAFD!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+a{color:#252932;text-decoration:none}a:hover{color:#3E5A88}
+@keyframes sitePop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+nav[aria-label="Навигационная цепочка"]{text-transform:uppercase;letter-spacing:.14em;font-size:12px!important;font-weight:500}
+html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+.isCurrentPage{border-color:#1B2A41;background:#1B2A41;color:#FFFFFF}
+.isCurrentPage:hover{background:#1B2A41}
+.isSelectedOption{color:#1B2A41;font-weight:500;background:#F8FAFD}
+.siteFrow{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start}
+.siteFrow .siteFlabel{padding-top:11px}
+.siteFcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.siteFlabel{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#4E6488}
+.siteMore{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:0 0 4px;border:0;border-bottom:1px solid #A9B9D2;background:transparent;color:#1B2A41;font-family:inherit;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.siteMore:hover{border-color:#1B2A41}
+.siteMore svg{transition:transform .2s ease}
+.siteChips{display:flex;flex-wrap:wrap;gap:8px}
+.filterChip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid #C9D1DB;border-radius:6px;background:#FFFFFF;color:#252932;font-family:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.filterChip:hover{border-color:#1B2A41;color:#1B2A41}
+.siteChipN{font-size:12px;color:#4E6488}
+.isActiveFilter,.isActiveFilter:hover{background:#1B2A41;border-color:#1B2A41;color:#FFFFFF}
+.isActiveFilter .siteChipN{color:#A9B9D2}
+@media (max-width:900px){
+.pageContainer{padding-left:20px !important;padding-right:20px !important}
+.siteFrow{grid-template-columns:minmax(0,1fr);gap:8px}.siteFrow .siteFlabel{padding-top:0}
+}
+
+@media (min-width:768px) and (max-width:1024px) {
+  .siteFrow { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .siteFrow .siteFlabel { padding-top:0; }
+}
+@media (max-width:767px) {
+  .siteFrow { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .siteFrow .siteFlabel { padding-top:0; }
+  .filterChip { height:auto; min-height:40px; max-width:100%; white-space:normal; text-align:left; padding:8px 12px; }
+  [data-sort-control] [role="listbox"] { max-width:calc(100vw - 32px); }
+}
+
+.catalogGroup.catalogGroup {
+  font-family: 'Onest', system-ui, sans-serif;
+  color: #252932;
+  background: #FFFFFF;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.catalogContent.catalogContent {
+  flex: none;
+}
+
+.spWrapLayout2.spWrapLayout2 {
+  padding: 28px 48px 0;
+  padding-top: 24px;
+}
+
+.catalogGroup2.catalogGroup2 {
+  margin-top: auto;
+  padding-top: 100px;
+}

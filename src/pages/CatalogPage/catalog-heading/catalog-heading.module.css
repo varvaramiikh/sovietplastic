@@ -1,0 +1,38 @@
+:global(.spWrapLayout.spWrapLayout) {
+  padding: 48px 48px 0;
+  background: transparent;
+}
+
+:global(.spWrapNavigation.spWrapNavigation) {
+  font-size: 13px;
+  color: #4E6488;
+  display: flex;
+  gap: 10px;
+}
+
+:global(.spWrapLink.spWrapLink) {
+  color: #4E6488;
+}
+
+:global(.spWrapGroup.spWrapGroup) {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+:global(.spWrapTitle.spWrapTitle) {
+  margin: 0;
+  font-size: clamp(48px, 7vw, 104px);
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+:global(.spWrapGroup2.spWrapGroup2) {
+  margin-top: 32px;
+  border-top: 1px solid #DCE2EA;
+}

@@ -1,0 +1,36 @@
+:global(.sitePage){min-width:44px;height:44px;padding:0 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:#1B2A41;font-family:inherit;font-size:15px;cursor:pointer}
+
+:global(.sitePage:hover){background:#F8FAFD}
+
+:global(.sitePage:disabled){color:#A9B4C2;cursor:default;border-color:transparent;background:transparent}
+
+:global(.sitePagination .sitePage) { flex: 0 0 auto; border-radius: 6px; }
+
+:global(.sitePagination .sitePageArrow) { border-color: transparent; }
+
+:global(.sitePageGap) { flex: 0 0 auto; padding: 0 3px; color: #4e6488; }
+
+:global(.sitePageSummary) { flex-basis: 100%; text-align: center; margin-top: 8px; font-size: 13px; color: #4e6488; }
+
+@media (max-width:600px) {
+  :global(.sitePagination) { column-gap: 4px !important; }
+}
+
+@media (max-width:600px) {
+  :global(.sitePagination .sitePage) { min-width: 32px; padding: 0 6px; }
+}
+
+@media (max-width:480px) {
+  :global(.sitePagination) { gap:4px !important; }
+}
+
+:global(.spPaginationLayout.spPaginationLayout) {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid #DCE2EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}

@@ -1,0 +1,86 @@
+:global(.siteMf) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:global(.siteMf label) {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4e6488;
+}
+:global(.siteMf input) {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid #c9d1db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #252932;
+  font-family: inherit;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+:global(.siteMf input:hover) {
+  border-color: #a9b9d2;
+}
+:global(.siteMf input:focus) {
+  outline: none;
+  border-color: #1b2a41;
+}
+:global(.siteMfCur) {
+  position: relative;
+}
+:global(.siteMfCur input) {
+  padding-right: 40px;
+}
+:global(.siteMfCur span) {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: #4e6488;
+  pointer-events: none;
+}
+
+:global(.purchasePlanModalText.purchasePlanModalText) {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4E6488;
+}
+
+:global(.purchasePlanModalPlanTitle.purchasePlanModalPlanTitle) {
+  margin: 12px 0 0;
+  padding-right: 40px;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+:global(.purchasePlanModalGroup.purchasePlanModalGroup) {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+:global(.purchasePlanModalText2.purchasePlanModalText2) {
+  color: #9A4A50;
+}
+
+:global(.purchasePlanModalGroup4.purchasePlanModalGroup4) {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}

@@ -1,0 +1,27 @@
+:global(.spWrapLayout.spWrapLayout) {
+  padding: 48px 48px 0;
+}
+
+:global(.spWrapGroup.spWrapGroup) {
+  padding: 56px 40px;
+  border-radius: 8px;
+  background: #F8FAFD;
+  text-align: center;
+}
+
+:global(.spWrapText.spWrapText) {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+:global(.spWrapText2.spWrapText2) {
+  margin: 10px 0 0;
+  font-size: 16px;
+  color: #4E6488;
+}
+
+:global(.spBtnLayout.spBtnLayout) {
+  margin-top: 28px;
+  text-decoration: none;
+}

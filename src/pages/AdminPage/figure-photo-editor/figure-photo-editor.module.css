@@ -1,0 +1,47 @@
+:global(.workspacePhotoGrid) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+:global(.workspacePhoto) {
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 0;
+}
+
+:global(.workspacePhotoView) {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: #f8fafd;
+  cursor: zoom-in;
+}
+
+:global(.workspacePhoto img) {
+  display: block;
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+}
+
+:global(.workspaceFileAction) {
+  display: block;
+  color: #1b2a41;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+:global(.workspaceFileAction input) {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+@media (max-width:767px) {
+  :global(.workspacePhotoGrid) { grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); }
+}

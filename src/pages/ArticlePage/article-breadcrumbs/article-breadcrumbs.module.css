@@ -1,0 +1,5 @@
+:global(.articleBreadcrumbs) { display:flex; flex-wrap:wrap; gap:10px; color:#4E6488; }
+
+:global(.articleBreadcrumbs a) { color:inherit; }
+
+:global(.articleBreadcrumbs [aria-current]) { min-width:0; overflow-wrap:anywhere; }

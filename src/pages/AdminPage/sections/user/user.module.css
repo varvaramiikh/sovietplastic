@@ -1,0 +1,70 @@
+
+:global(.aFormheadGroup.aFormheadGroup) {
+  min-width: 0;
+}
+
+:global(.aH1Layout.aH1Layout) {
+  font-size: 30px;
+  margin-top: 10px;
+}
+
+:global(.aSubLayout.aSubLayout) {
+  margin-top: 6px;
+}
+
+:global(.aRowLayout.aRowLayout) {
+  flex: none;
+}
+
+:global(.aAlertLayout.aAlertLayout) {
+  margin: 0 0 20px;
+}
+
+:global(.aCardLayout.aCardLayout) {
+  max-width: 880px;
+}
+
+:global(.aCardGroup.aCardGroup) {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+:global(.aCardGroup4.aCardGroup4) {
+  padding: 18px 20px;
+  border-radius: 8px;
+  background: #F8FAFD;
+}
+
+:global(.aLabLayout.aLabLayout) {
+  margin: 0;
+}
+
+:global(.aHintLayout.aHintLayout) {
+  margin: 6px 0 0;
+}
+
+:global(.aGrid2Layout.aGrid2Layout) {
+  margin-top: 14px;
+}
+
+:global(.aSwitchEmphasis.aSwitchEmphasis) {
+  font-weight: 500;
+}
+
+:global(.aLabLayout2.aLabLayout2) {
+  margin: 0;
+}
+
+:global(.aLinkLayout.aLinkLayout) {
+  margin-top: 10px;
+}
+
+:global(.aCardGroup6.aCardGroup6) {
+  padding-top: 16px;
+  border-top: 1px solid #DCE2EA;
+}
+
+:global(.aGhostLayout.aGhostLayout) {
+  align-self: flex-start;
+}
