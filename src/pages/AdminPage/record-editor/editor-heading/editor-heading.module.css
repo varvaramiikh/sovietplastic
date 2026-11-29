@@ -1,0 +1,16 @@
+:global(.workspaceFormHeading) {
+  margin: 24px 0;
+}
+
+:global(.workspaceFormHeading .adminH1) {
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+/*
+@media (max-width: 560px) {
+  :global(.workspaceFormHeading .adminH1) {
+    font-size: 26px;
+  }
+}
+*/

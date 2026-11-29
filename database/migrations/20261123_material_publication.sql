@@ -1,0 +1,4 @@
+BEGIN;
+ALTER TABLE public.info ADD COLUMN IF NOT EXISTS visible boolean NOT NULL DEFAULT true;
+ALTER TABLE public.info ALTER COLUMN visible SET DEFAULT false;
+COMMIT;

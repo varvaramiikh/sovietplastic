@@ -1,0 +1,16 @@
+:global(.workspaceFiles .adminCard) {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+:global(.workspaceFiles img) {
+  width: 130px;
+  height: 100px;
+  object-fit: cover;
+}
+
+:global(.workspaceFiles a) {
+  overflow-wrap: anywhere;
+}

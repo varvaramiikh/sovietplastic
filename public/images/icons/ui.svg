@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrowRight" viewBox="0 0 14 12" fill="none" stroke="#FFFFFF" stroke-width="1.4">
+    <path d="M0 6h12.5M7.5 1l5 5-5 5"></path>
+  </symbol>
+  <symbol id="accountIcon2" viewBox="0 0 24 24" fill="none" stroke="#4E6488" stroke-width="1.4">
+    <circle cx="12" cy="8.5" r="4"></circle> <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" stroke-linecap="round"></path>
+  </symbol>
+  <symbol id="accountIcon3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M10.5 2.5l3 3L5 14H2v-3z" stroke-linejoin="round"></path>
+  </symbol>
+  <symbol id="accountIcon4" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="1.4">
+    <rect x="1.5" y="1.5" width="5" height="5" rx="1"></rect> <rect x="9.5" y="1.5" width="5" height="5" rx="1"></rect> <rect x="1.5" y="9.5" width="5" height="5" rx="1"></rect> <rect x="9.5" y="9.5" width="5" height="5" rx="1"></rect>
+  </symbol>
+  <symbol id="accountIcon5" viewBox="0 0 24 24">
+    <path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z" fill="#D6B85A" stroke="#D6B85A" stroke-width="1.5" stroke-linejoin="round" ></path>
+  </symbol>
+  <symbol id="accountIcon6" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9.25" fill="#7D9584" stroke="#7D9584" stroke-width="1.5"></circle> <path d="M8 12.3l2.7 2.7L16 9.6" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path>
+  </symbol>
+  <symbol id="arrowRight7" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M0 6h12.5M7.5 1l5 5-5 5"></path>
+  </symbol>
+  <symbol id="accountIcon8" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M2 2l12 12M14 2L2 14"></path>
+  </symbol>
+  <symbol id="accountIcon9" viewBox="0 0 24 24" fill="none" stroke="#4E6488" stroke-width="1.3">
+    <circle cx="12" cy="8.5" r="4"></circle> <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" stroke-linecap="round"></path>
+  </symbol>
+  <symbol id="arrowLeft" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M14 6H1.5M6.5 1l-5 5 5 5"></path>
+  </symbol>
+  <symbol id="catalogIcon1" viewBox="0 0 12 8" fill="none" stroke="#1B2A41" stroke-width="1.5">
+    <path d="M1 1.5l5 5 5-5"></path>
+  </symbol>
+  <symbol id="catalogIcon2" viewBox="0 0 14 10" fill="none" stroke="#1B2A41" stroke-width="1.6">
+    <path d="M1 5l4 4 8-8"></path>
+  </symbol>
+  <symbol id="catalogIcon3" viewBox="0 0 16 16" fill="none" stroke="#4E6488" stroke-width="1.5">
+    <circle cx="7" cy="7" r="5.5"></circle> <path d="M11 11l4 4"></path>
+  </symbol>
+  <symbol id="arrowUp" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M7 15V2M1.5 7.5 7 2l5.5 5.5" />
+  </symbol>
+  <symbol id="arrowDown" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M7 1v13M1.5 8.5 7 14l5.5-5.5" />
+  </symbol>
+  <symbol id="siteHeaderIcon1" viewBox="0 0 24 24" fill="none" stroke="#1B2A41" stroke-width="1.5">
+    <circle cx="12" cy="8.5" r="4"></circle> <path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" stroke-linecap="round"></path>
+  </symbol>
+  <symbol id="closeButtonIcon1" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M2 2l12 12M14 2L2 14" />
+  </symbol>
+  <symbol id="collectionCheck" viewBox="0 0 24 24">
+    <circle fill="var(--checkFill, #ffffff)" stroke="var(--checkStroke, #252932)" cx="12" cy="12" r="9.25" stroke-width="1.5"></circle> <path stroke="var(--tickStroke, #252932)" d="M8 12.3l2.7 2.7L16 9.6" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ></path>
+  </symbol>
+  <symbol id="bookmark" viewBox="0 0 24 24">
+    <path fill="var(--bookmarkFill, #ffffff)" stroke="var(--bookmarkStroke, #252932)" d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z" stroke-width="1.5" stroke-linejoin="round" ></path>
+  </symbol>
+  <symbol id="listIcon2" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+    <path d="M10.5 2.5l3 3L5 14H2v-3z"></path> <path d="M9 4l3 3"></path>
+  </symbol>
+</svg>

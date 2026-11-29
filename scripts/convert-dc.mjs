@@ -1,15 +1,3 @@
-/*
- * Одноразовый инструмент миграции: превращает исходные файлы Claude Design (*.dc.html)
- * из original-export/project в React-компоненты (src/...).
- *
- * Как он работал при экспорте:
- *   node scripts/convert-dc.mjs
- * После экспорта сгенерированные файлы — обычный исходный код проекта: правьте их напрямую.
- * Повторный запуск ПЕРЕЗАПИШЕТ src/pages, src/components/SiteHeader|SiteFooter и сгенерированные
- * файлы в src/data и src/features — делайте это только осознанно.
- *
- * Зависимости инструмента (parse5, acorn) стоят в devDependencies.
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +8,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC_DIR = path.join(ROOT, 'original-export', 'project');
 const OUT = path.join(ROOT, 'src');
 
-// ---------- соответствия ----------
 export const ROUTES = {
   Main: '/', Catalog: '/catalog', Figurine: '/figurine', Carbolite: '/carbolite', Materials: '/articles',
   Article: '/article', Login: '/login', Account: '/account', Admin: '/admin',
@@ -71,7 +58,6 @@ function exprFor(p, scope) {
   const head = scope.includes(segs[0]) ? segs[0] : '$v?.' + segs[0];
   return [head, ...segs.slice(1)].join('?.');
 }
-// строка с дырками -> JS-выражение (шаблонная строка) или сырое значение
 function attrExpr(value, scope) {
   const whole = value.match(/^\s*\{\{\s*([^{}]+?)\s*\}\}\s*$/);
   if (whole) return { raw: true, js: exprFor(whole[1], scope) };
@@ -157,7 +143,7 @@ function textToJsx(text, parent, prev, next) {
     return '{" "}';
   }
   if (pt === 'textarea' || pt === 'pre') return '{' + JSON.stringify(text) + '}';
-  return null; // обрабатывается с дырками
+  return null;
 }
 
 function textWithHoles(text, scope) {
@@ -256,7 +242,6 @@ function findAll(node, pred, out = []) {
   return out;
 }
 
-// ---------- логика ----------
 function parseLogic(script) {
   const ast = acorn.parse(script, { ecmaVersion: 2022, sourceType: 'script' });
   const cls = ast.body.find((n) => n.type === 'ClassDeclaration');
@@ -270,7 +255,6 @@ function write(file, text) {
   fs.writeFileSync(file, text);
 }
 
-// ---------- основной проход ----------
 const PAGES = ['Main', 'Catalog', 'Figurine', 'Carbolite', 'Materials', 'Article', 'Login', 'Account', 'Admin'];
 const COMPONENTS = ['SiteHeader', 'SiteFooter'];
 const all = [...PAGES, ...COMPONENTS];
@@ -286,14 +270,12 @@ for (const name of all) {
   parsed[name] = { html, doc, title, xdc, script, propsDecl, logic: parseLogic(script) };
 }
 
-// общие методы «Хочу купить / Есть в коллекции» — одинаковые на Main, Catalog, Figurine
 const WISH_PAGES = ['Main', 'Catalog', 'Figurine'];
 const wishShared = [];
 for (const m of parsed.Main.logic.methods) {
   if (!m.name.startsWith('sp') || ['spFromDb', 'spItems'].includes(m.name)) continue;
   if (WISH_PAGES.every((p) => parsed[p].logic.methods.some((x) => x.name === m.name && x.src === m.src))) wishShared.push(m.name);
 }
-// spFromDb — одинаковый на 4 страницах и не использует this
 const fromDbSrc = parsed.Main.logic.methods.find((m) => m.name === 'spFromDb').src;
 const FROMDB_PAGES = ['Main', 'Catalog', 'Figurine', 'Account'].filter((p) => parsed[p].logic.methods.some((m) => m.name === 'spFromDb' && m.src === fromDbSrc));
 if (/\bthis\b/.test(fromDbSrc)) throw new Error('spFromDb использует this');
@@ -307,13 +289,11 @@ const HEADER = (what) => `/* Сгенерировано из original-export/pro
 emit(path.join(OUT, 'data', 'figuresFromDb.ts'), HEADER('Main.dc.html (метод spFromDb, одинаковый на страницах ' + FROMDB_PAGES.join(', ') + ')') +
   `// @ts-nocheck\n/**\n * Читает статуэтки из демонстрационной базы в localStorage (ключ "sp-db"), схемы v2 (админка) и v1 (старая).\n * Возвращает null, если базы нет — тогда страница показывает свои демонстрационные карточки.\n * Здесь будет вызов API, когда появится сервер.\n */\nexport function readFiguresFromDb() {${bodyOf(fromDbSrc)}}\n`);
 
-// базовый класс с общей логикой отметок
 const wishMethods = parsed.Main.logic.methods.filter((m) => wishShared.includes(m.name)).map((m) => '  ' + m.src).join('\n');
 emit(path.join(OUT, 'features', 'wishlist', 'WishlistLogic.ts'), HEADER('Main.dc.html, Catalog.dc.html, Figurine.dc.html (одинаковые методы)') +
   `// @ts-nocheck\nimport { DCLogic } from '../../runtime/DCLogic';\n\n/**\n * Общая логика «Хочу купить» / «Есть в коллекции» для карточек статуэток.\n * Данные хранятся в localStorage: sp-want, sp-have, sp-profile, sp-auth.\n */\nexport class WishlistLogic extends DCLogic {\n${wishMethods}\n}\n`);
 
 function extractData(name, methodsToFns, fileBase, doc) {
-  // methodsToFns: [[methodName, fnName]] — тела без this (кроме вызовов друг друга / spHash)
   const ms = parsed[name].logic.methods;
   const fns = [];
   const local = methodsToFns.map(([m]) => m);
@@ -329,7 +309,7 @@ function extractData(name, methodsToFns, fileBase, doc) {
   return methodsToFns;
 }
 
-const dataDelegates = {}; // page -> [[method, fn, module]]
+const dataDelegates = {};
 dataDelegates.Admin = extractData('Admin', [['spHash', 'spHash'], ['spSeed', 'seedDemoDb'], ['spMigrate', 'migrateV1ToV2'], ['spReadDb', 'readDemoDb']], 'demoDb',
   'Демонстрационная база v2 (схема из karbolit-admin-structure.md): заполнение, перевод из v1, чтение из localStorage "sp-db". Только для демо-режима без сервера.')
   .map((x) => [...x, '../../data/demoDb']);
@@ -340,7 +320,6 @@ dataDelegates.Materials = extractData('Materials', [['spArticles', 'readArticles
   'Статьи из демонстрационной базы (db.infos в v2, db.articles в v1). null — базы нет, показываются демонстрационные карточки.')
   .map((x) => [...x, '../../data/articlesFromDb']);
 
-// демонстрационные карточки (запасной вариант spItems)
 for (const p of ['Main', 'Catalog', 'Figurine', 'Account']) {
   const m = parsed[p].logic.methods.find((x) => x.name === 'spItems');
   const body = bodyOf(m.src);
@@ -355,7 +334,6 @@ for (const p of ['Main', 'Catalog', 'Figurine', 'Account']) {
   (dataDelegates[p] = dataDelegates[p] || []).push(['spItems', fn, '../../data/demo/' + fn, 'items']);
 }
 
-// ---------- страницы и компоненты ----------
 const ADMIN_GROUPS = [
   ['AdminHelpers', 'helpers', (n) => ['boot', 'isDirty', 'nowIso', 'fmt', 'num', 'plural', 'norm', 'clone', 'find', 'nextId', 'stamp', 'svc', 'toast', 'persist', 'ask', 'guard', 'go', 'dd', 'menu', 'readImages', 'download', 'kindName', 'authorName', 'userName', 'figLabel', 'figPhotos', 'mainThumb', 'figTags', 'syncMain', 'curName', 'curOpts', 'secTitle', 'ls', 'setLs', 'openList'].includes(n), 'Сессия, общие помощники, выпадающие списки, загрузка фото, выгрузка CSV, справочные функции.'],
   ['AdminActions', 'actions', (n) => ['openForm', 'coll', 'setD', 'setF', 'validUrl', 'parseNum', 'saveForm', 'formFail', 'quickAdd', 'addPhotos', 'setMainPhoto', 'delPhoto', 'movePhoto', 'replacePhoto', 'delRecord', 'toggleVisible', 'openModal', 'setM', 'noteModal', 'photoModal', 'bindModal', 'saveModal', 'fmtBody', 'parseBody'].includes(n), 'Формы, сохранение с проверками, фотографии, удаление с последствиями, модальные окна, разметка статей.'],
@@ -370,12 +348,10 @@ for (const name of all) {
   const rootKids = P.xdc.childNodes;
   const fake = { tagName: 'x-dc', childNodes: rootKids, attrs: [] };
   let jsx = childrenToJsx(fake, [], ctx);
-  // CSS
   const css = fixRefs(ctx.css.join('\n'));
   const fontLinks = ctx.links.filter((l) => !/fonts\.googleapis\.com\/?$/.test(l));
   for (const l of fontLinks) if (!/fonts\.googleapis\.com\/css2\?family=Onest:wght@200;300;400;500;600/.test(l)) throw new Error('Неожиданная ссылка ' + l);
   emit(path.join(dir, name + '.css'), `/* Стили страницы из <helmet> файла original-export/project/${name}.dc.html (без изменений, кроме путей к картинкам).\n   Подключаются только пока страница открыта — как в Claude Design, где у каждой страницы свой документ. */\n` + css + '\n');
-  // view
   const imports = [...ctx.imports].map((c) => `import ${c} from '../../components/${c}';`).join('\n');
   const helpers = "import { __s, __css, __raw, __href } from '../../runtime/dc';";
   let sectionFiles = '';
@@ -388,7 +364,6 @@ for (const name of all) {
   }
   emit(path.join(dir, name + '.view.tsx'), HEADER(name + '.dc.html (разметка внутри <x-dc>)') +
     `// @ts-nocheck\nimport { Fragment } from 'react';\n${helpers}\n${imports ? imports + '\n' : ''}${sectionFiles}\n/** Разметка. $v — значения из renderVals() логики страницы. */\nexport default function ${name}View({ $v }: { $v: any }) {\n  return (<>${jsx}</>);\n}\n`);
-  // logic
   let methods = P.logic.methods;
   let base = 'DCLogic', baseImport = "import { DCLogic } from '../../runtime/DCLogic';";
   const delegates = dataDelegates[name] || [];
@@ -404,7 +379,6 @@ for (const name of all) {
     const line = `import { ${fn} } from '${mod}';`;
     if (!dataImports.some((d) => d.startsWith('import { ' + fn + ' }'))) dataImports.push(line);
   }
-  // склеить импорты одного модуля
   const byMod = {};
   for (const d of dataImports) { const mm = d.match(/import \{ (\w+) \} from '([^']+)'/); (byMod[mm[2]] = byMod[mm[2]] || []).push(mm[1]); }
   const dataImp = Object.entries(byMod).map(([mod, fns]) => `import { ${[...new Set(fns)].join(', ')} } from '${mod}';`).join('\n');
@@ -424,7 +398,6 @@ for (const name of all) {
     emit(path.join(dir, name + '.logic.ts'), HEADER(name + '.dc.html (класс Component)') +
       `// @ts-nocheck\n${baseImport}\n${dataImp ? dataImp + '\n' : ''}\nexport default class ${name}Logic extends ${base} {\n${methods.map((m) => '  ' + m.src).join('\n')}\n}\n`);
   }
-  // настройки (Tweaks)
   const defaults = {};
   for (const [k, v] of Object.entries(P.propsDecl)) if (k !== '$preview') defaults[k] = v.default;
   const meta = { title: P.title, defaults, preview: P.propsDecl.$preview || null };

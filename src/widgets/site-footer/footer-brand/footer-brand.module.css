@@ -1,0 +1,23 @@
+:global(.siteFooterLink.siteFooterLink) {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+:global(.siteFooterImage.siteFooterImage) {
+  height: 44px;
+  width: auto;
+}
+
+:global(.siteFooterLabel.siteFooterLabel) {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+:global(.siteFooterLabel2.siteFooterLabel2) {
+  color: #A9B9D2;
+}

@@ -10,5 +10,9 @@ node_modules/.tmp
 
 wserver/.env
 wserver/data/
+wserver/uploads/
+.qa-tools/reports/
 
 !.env.pages
+
+database/import/*

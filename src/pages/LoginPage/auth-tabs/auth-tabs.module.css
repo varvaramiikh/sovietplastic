@@ -1,0 +1,21 @@
+:global(.siteTabs){display:flex;gap:32px;border-bottom:1px solid #DCE2EA}
+
+:global(.siteTab){position:relative;padding:0 0 14px;border:0;background:transparent;color:#4E6488;font-family:inherit;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+
+:global(.siteTab:hover){color:#1B2A41}
+
+/*
+@media (max-width:767px) {
+  :global(.siteTabs) { gap:20px; }
+}
+*/
+
+/*
+@media (max-width:767px) {
+  :global(.siteTab) { font-size:12px; letter-spacing:.08em; }
+}
+*/
+
+:global(.spTabsLayout.spTabsLayout) {
+  margin-top: 40px;
+}

@@ -1,0 +1,36 @@
+:global(.spWrapLayout2.spWrapLayout2) {
+  padding: 0 48px;
+}
+
+:global(.spWrapFigure.spWrapFigure) {
+  margin: 0;
+  height: 560px;
+  background: #DBE2EA;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 56px;
+  padding-bottom: 36px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+:global(.spWrapImage.spWrapImage) {
+  height: 250px;
+  width: auto;
+}
+
+:global(.spWrapImage2.spWrapImage2) {
+  height: 380px;
+  width: auto;
+}
+
+:global(.spWrapImage3.spWrapImage3) {
+  height: 300px;
+  width: auto;
+}
+
+:global(.spWrapImage4.spWrapImage4) {
+  height: 220px;
+  width: auto;
+}

@@ -1,0 +1,27 @@
+:global(body){margin:0}
+
+:global(.siteFooterLayout.siteFooterLayout) {
+  font-family: 'Onest', system-ui, sans-serif;
+  color: #FFFFFF;
+  background: #1B2A41;
+  padding: 40px 48px 24px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+:global(.siteFooterGroup.siteFooterGroup) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 56px;
+}
+
+:global(.siteFooterText.siteFooterText) {
+  margin: 32px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(169, 185, 210, 0.3);
+  font-size: 13px;
+  line-height: 18px;
+  color: #A9B9D2;
+}

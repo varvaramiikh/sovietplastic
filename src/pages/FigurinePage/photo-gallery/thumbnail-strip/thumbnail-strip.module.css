@@ -1,0 +1,73 @@
+:global(.photoThumbnail img){transition:transform .3s ease}
+
+:global(.photoThumbnail:hover img){transform:scale(1.08)}
+
+:global(.photoThumbnail .siteGalleryThumbnail){display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+
+:global(.photoThumbnail){width:84px;height:105px;flex:0 0 105px;box-sizing:border-box;padding:0;border:1px solid transparent;border-radius:6px;background:#DBE2EA;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+:global(.thumbnailPanel){order:-1;flex:none;position:relative}
+
+:global(.photoThumbnails){display:flex;flex-direction:column;gap:10px;max-height:640px;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:none;-ms-overflow-style:none;padding:2px;box-sizing:border-box}
+
+:global(.photoThumbnails::-webkit-scrollbar){display:none}
+
+:global(.thumbnailArrow){position:absolute;left:calc(50% - 18px);z-index:3;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(242,245,249,.95);color:#1B2A41;box-shadow:0 2px 10px rgba(27,42,65,.15);display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+:global(.thumbnailArrow:hover){background:#C9D5E5}
+
+:global(.thumbnailArrow:focus-visible){outline:2px solid #4E6488;outline-offset:2px}
+
+:global(.siteThumbsArrowUp){top:6px}
+
+:global(.siteThumbsArrowDown){bottom:6px}
+
+:global(.photoThumbnails:focus-visible),:global(.photoThumbnail:focus-visible){outline:2px solid #4E6488;outline-offset:-2px}
+
+/*
+@media (max-width:900px) {
+  :global(.photoThumbnail){flex-basis:84px}
+}
+*/
+
+/*
+@media (max-width:900px) {
+  :global(.thumbnailPanel){order:1}
+}
+*/
+
+/*
+@media (max-width:900px) {
+  :global(.photoThumbnails){flex-direction:row;flex-wrap:wrap;max-height:230px}
+}
+*/
+
+/*
+@media (max-width:1024px) {
+  :global(.thumbnailPanel) { order:1; width:100%; }
+}
+*/
+
+/*
+@media (max-width:1024px) {
+  :global(.photoThumbnails) { flex-direction:row; flex-wrap:wrap; max-height:230px; }
+}
+*/
+
+/*
+@media (max-width:1024px) {
+  :global(.photoThumbnail) { flex:0 0 84px; }
+}
+*/
+
+/*
+@media (max-width:480px) {
+  :global(.photoThumbnail) { width:64px; height:80px; flex-basis:64px; }
+}
+*/
+
+/*
+@media (max-width:480px) {
+  :global(.photoThumbnails) { max-height:180px; gap:8px; }
+}
+*/

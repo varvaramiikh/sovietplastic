@@ -1,0 +1,23 @@
+import { type MaterialSearchProps } from './material-search.logic';
+import './material-search.module.css';
+
+export default function MaterialSearch({ model: $v }: MaterialSearchProps) {
+  return (
+    <>
+      <label className="siteMaterialSearch">
+        <span className="spMaterialSearchLabel">Поиск материалов</span>
+        <input
+          className="spMaterialSearchInput"
+          type="search"
+          aria-label="Поиск материалов"
+          placeholder="Название или текст материала"
+          value={$v?.q || ''}
+          onChange={$v?.search}
+        />
+      </label>
+      <p role="status" className="siteMaterialCount">
+        Найдено материалов: {$v?.count || 0}
+      </p>
+    </>
+  );
+}

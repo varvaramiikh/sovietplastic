@@ -1,6 +1,4 @@
-/* Сгенерировано из original-export/project/Catalog.dc.html (spItems, запасные демонстрационные карточки) инструментом scripts/convert-dc.mjs. Дальше это обычный исходный код. */
 // @ts-nocheck
-/** Демонстрационные карточки, которые страница показывает, пока в localStorage нет базы "sp-db". */
 export function demoCatalogFigures() {
   var TAGS = [
     'Фигурное катание',

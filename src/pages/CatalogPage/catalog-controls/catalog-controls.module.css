@@ -1,0 +1,10 @@
+:global(.spWrapGroup4.spWrapGroup4) {
+  margin-top: 36px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #DCE2EA;
+}

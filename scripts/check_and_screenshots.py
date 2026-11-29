@@ -1,20 +1,8 @@
-"""
-Проверка и эталонные скриншоты перенесённого сайта.
-
-Запуск (нужны Python 3 и пакет playwright, браузер Chromium или Google Chrome):
-    npm run build && npm run preview          # в одном терминале
-    python3 scripts/check_and_screenshots.py  # в другом
-Параметры окружения: BASE_URL (по умолчанию http://localhost:4173), CHROME (путь к браузеру, необязательно),
-OUT (папка для скриншотов, по умолчанию docs/screenshots).
-
-Что делает: открывает каждый маршрут на трёх ширинах, собирает ошибки консоли, проверяет,
-что у страницы нет горизонтальной прокрутки, и снимает скриншоты основных состояний.
-"""
 import json, os, sys
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('BASE_URL', 'http://localhost:4173')
-OUT = os.environ.get('OUT', os.path.join(os.path.dirname(__file__), '..', 'docs', 'screenshots'))
+OUT = os.environ.get('OUT', os.path.join(os.path.dirname(__file__), '..', '.qa-tools', 'reports', 'screenshots'))
 CHROME = os.environ.get('CHROME') or ('/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)
 WIDTHS = [(1440, 900), (768, 1024), (390, 844)]
 ROUTES = ['/', '/catalog', '/figurine', '/carbolite', '/articles', '/article', '/login', '/account', '/admin', '/_design/site-header', '/_design/site-footer']
@@ -66,22 +54,14 @@ with sync_playwright() as pw:
         report['states'].append({'state': label, 'route': route, 'ok': ok, 'note': note, 'hscroll': o['sw'] > o['cw'], 'errors': errors})
         ctx.close()
 
-    # гость нажимает на сердечко -> окно «Войдите в аккаунт»
     state('guest-heart-gate', '/catalog', lambda p: p.locator('button[aria-label="Хочу купить"]').first.click())
-    # вошедший пользователь нажимает на сердечко -> окно «Где планирую купить»
     state('signed-heart-plan', '/catalog', lambda p: p.locator('button[aria-label="Хочу купить"]').first.click(), storage=SIGNED_IN)
-    # каталог: поиск без результатов
     state('catalog-empty-search', '/catalog', lambda p: p.fill('#cat-search', 'zzzz'))
-    # регистрация
     state('login-register', '/login?mode=register', lambda p: None)
     state('login-error', '/login', lambda p: p.locator('a.sp-submit').click())
-    # главная: вторая новость в карусели
     state('main-news-2', '/', lambda p: p.locator('button[aria-label="Новость 2"]').click())
-    # статуэтка: следующий ракурс
     state('figurine-next-view', '/figurine', lambda p: p.locator('button[aria-label="Следующий ракурс"]').first.click())
-    # админка без входа
     state('admin-denied', '/admin?canvasPreview=false', lambda p: None)
-    # админка: списки и формы
     def nav(label):
         return lambda p: p.locator('.a-navi', has_text=label).first.click()
     for lbl, key in [('Статуэтки', 'figures'), ('Фотографии', 'photos'), ('Привязка меток', 'bindings'), ('Статьи', 'infos'), ('Типы статуэток', 'kinds'), ('Авторы', 'authors'), ('Метки', 'tags'), ('Пользователи', 'users'), ('Заметки пользователей', 'notes')]:

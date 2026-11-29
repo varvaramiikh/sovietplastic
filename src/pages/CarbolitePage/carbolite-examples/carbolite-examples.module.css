@@ -1,0 +1,123 @@
+:global(.sitePair figure img){transition:transform .5s ease}
+
+:global(.sitePair figure:hover img){transform:scale(1.04)}
+
+:global(.sitePair){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+
+/*
+@media (max-width:900px) {
+  :global(.sitePair){grid-template-columns:minmax(0,1fr)}
+}
+*/
+
+/*
+@media (max-width:767px) {
+  :global(.sitePair figure) { min-width:0; }
+}
+*/
+
+:global(.spWrapLayout5.spWrapLayout5) {
+  padding: 88px 48px 0;
+}
+
+:global(.spWrapGroup4.spWrapGroup4) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+:global(.spWrapHeading.spWrapHeading) {
+  margin: 0;
+  font-size: clamp(40px, 4.7vw, 68px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+:global(.spWrapText.spWrapText) {
+  margin: 0 0 4px;
+  max-width: 460px;
+  font-size: 18px;
+  line-height: 29px;
+}
+
+:global(.spPairLayout.spPairLayout) {
+  margin-top: 48px;
+}
+
+:global(.spPairFigure.spPairFigure) {
+  margin: 0;
+}
+
+:global(.spPairGroup.spPairGroup) {
+  height: 420px;
+  background: #DBE2EA;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+:global(.spPairImage.spPairImage) {
+  height: 210%;
+  width: auto;
+  margin-bottom: -20px;
+}
+
+:global(.spPairCaption.spPairCaption) {
+  margin-top: 14px;
+  border-top: 1px solid #C9D1DB;
+  padding-top: 14px;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+:global(.spPairLabel.spPairLabel) {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #4E6488;
+}
+
+:global(.spPairFigure2.spPairFigure2) {
+  margin: 0;
+}
+
+:global(.spPairGroup2.spPairGroup2) {
+  height: 420px;
+  background: #DBE2EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  overflow: hidden;
+}
+
+:global(.spPairImage2.spPairImage2) {
+  height: 74%;
+  width: auto;
+}
+
+:global(.spPairImage3.spPairImage3) {
+  height: 74%;
+  width: auto;
+  opacity: 0.7;
+}
+
+:global(.spPairCaption2.spPairCaption2) {
+  margin-top: 14px;
+  border-top: 1px solid #C9D1DB;
+  padding-top: 14px;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+:global(.spPairLabel2.spPairLabel2) {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #4E6488;
+}
