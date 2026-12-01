@@ -1,0 +1,12 @@
+.git
+.qa-tools
+node_modules
+dist
+database/import
+.env*
+**/.env*
+**/*.log
+wserver/data
+wserver/uploads
+wserver/fixtures
+wserver/*.test.mjs
