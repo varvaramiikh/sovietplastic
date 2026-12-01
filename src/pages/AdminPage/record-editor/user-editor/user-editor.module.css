@@ -2,26 +2,30 @@
   margin: 28px 0;
 }
 
-:global(.workspaceBlockSwitch) {
+:global(.workspaceAdminSwitch) {
+  width: fit-content;
+  align-items: center;
+  min-height: 44px;
+}
+
+:global(.workspaceBlockButton.workspaceBlockButton) {
   width: fit-content;
   min-height: 44px;
-  align-items: center;
+  margin-top: 8px;
   padding: 8px 14px;
   border: 1px solid #e4c9cb;
   border-radius: 6px;
   background: #fff;
   color: #7e3b40;
+  cursor: pointer;
 }
 
-:global(.workspaceBlockSwitch:has(input:checked)) {
+:global(.workspaceBlockButton:not(:disabled):hover) {
   background: #f6ecec;
 }
 
-:global(.adminSwitch.workspaceBlockSwitch input:checked + .adminSwitchUi) {
-  background: #9a4a50;
-}
-
-:global(.workspaceBlockSwitch:has(input:disabled)) {
+:global(.workspaceBlockButton:disabled),
+:global(.workspaceAdminSwitch:has(input:disabled)) {
   cursor: default;
   opacity: 0.65;
 }

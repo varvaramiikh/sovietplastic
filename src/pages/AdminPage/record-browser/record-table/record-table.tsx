@@ -58,7 +58,7 @@ export default function RecordTable({
               {section === 'users' && (
                 <>
                   {head('Почта')}
-                  {head('Администратор')}
+                  {head('Доступ к админ-панели')}
                   {head('Статус')}
                 </>
               )}

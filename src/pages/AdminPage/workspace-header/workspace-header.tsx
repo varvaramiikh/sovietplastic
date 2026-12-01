@@ -1,34 +1,87 @@
-// @ts-nocheck
-import { ROUTES } from '@/app/routes';
-import Link from '@/shared/ui/link/link';
+import { useEffect, useRef, useState } from 'react';
+import AdminPanelLink from '@/features/auth/ui/admin-panel-link/admin-panel-link';
+import HeaderBrand from '@/widgets/site-header/header-brand/header-brand';
+import ProfileMenu from '@/widgets/site-header/header-actions/profile-menu/profile-menu';
 import { type WorkspaceHeaderProps } from './workspace-header.logic';
-import './workspace-header.module.css';
+import styles from './workspace-header.module.css';
 
-export default function WorkspaceHeader({ me, signOut, followSectionLink, guarded, setError }: WorkspaceHeaderProps) {
+export default function WorkspaceHeader({ me, signOut, followSectionLink, guarded, setError, navOpen, setNavOpen }: WorkspaceHeaderProps) {
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profile = useRef<HTMLDivElement>(null);
+  const navigationButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (navOpen) document.querySelector<HTMLAnchorElement>('#workspace-navigation a')?.focus();
+  }, [navOpen]);
+
+  useEffect(() => {
+    if (!profileOpen && !navOpen) return;
+    const onOutside = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      if (profileOpen && !profile.current?.contains(event.target)) setProfileOpen(false);
+      if (navOpen && !navigationButton.current?.contains(event.target) && !event.target.closest('#workspace-navigation')) {
+        setNavOpen(false);
+      }
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      if (profileOpen) {
+        setProfileOpen(false);
+        profile.current?.querySelector('button')?.focus();
+      } else {
+        setNavOpen(false);
+        navigationButton.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onOutside);
+    document.addEventListener('focusin', onOutside);
+    document.addEventListener('keydown', onEscape);
+    return () => {
+      document.removeEventListener('pointerdown', onOutside);
+      document.removeEventListener('focusin', onOutside);
+      document.removeEventListener('keydown', onEscape);
+    };
+  }, [navOpen, profileOpen, setNavOpen]);
+
   return (
-    <>
-      <header className="adminTopbar">
-        <Link
-          className="adminBrand"
-          href={ROUTES.Admin}
-          onClick={(event) => followSectionLink(event, 'overview')}
-        >
-          КарболитЪ <small className="aBrandSmall">Админ-панель</small>
-        </Link>
-        <div className="workspaceTopActions">
-          <span className="awTopActionsLabel">{me.name || me.email}</span>
-          <a href="/" className="adminToplink">
-            Открыть сайт
-          </a>
-          <button
-            type="button"
-            className="adminToplink"
-            onClick={() => guarded(() => signOut().catch((e) => setError(e.message)))}
-          >
-            Выйти
-          </button>
-        </div>
-      </header>
-    </>
+    <header className={`adminTopbar ${styles.header}`}>
+      <button
+        ref={navigationButton}
+        type="button"
+        className={styles.navigationButton}
+        aria-label="Разделы админ-панели"
+        aria-controls="workspace-navigation"
+        aria-expanded={navOpen}
+        onClick={() => setNavOpen(!navOpen)}
+      >
+        <span className={styles.hamburger} aria-hidden="true" />
+      </button>
+      <div className={styles.brand}><HeaderBrand /></div>
+      <AdminPanelLink className={styles.panelLink} onClick={(event) => followSectionLink(event, 'overview')} />
+      <div className={styles.profile} ref={profile}>
+        <ProfileMenu
+          onAdminNavigate={(event) => {
+            setProfileOpen(false);
+            followSectionLink(event, 'overview');
+          }}
+          model={{
+            signedOut: false,
+            signedIn: true,
+            isAdmin: true,
+            avatar: me.avatar ?? '',
+            hasAvatar: !!me.avatar,
+            noAvatar: !me.avatar,
+            menuOpen: profileOpen,
+            menuExpanded: profileOpen ? 'true' : 'false',
+            toggleMenu: () => setProfileOpen((open) => !open),
+            signOut: () => {
+              setProfileOpen(false);
+              guarded(() => { void signOut().catch((error: Error) => setError(error.message)); });
+            },
+          }}
+        />
+      </div>
+    </header>
   );
 }

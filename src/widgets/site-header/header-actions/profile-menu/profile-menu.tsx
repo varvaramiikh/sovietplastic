@@ -6,7 +6,7 @@ import Link from '@/shared/ui/link/link.tsx';
 import { type ProfileMenuProps } from './profile-menu.logic';
 import './profile-menu.module.css';
 
-export default function ProfileMenu({ model: $v }: ProfileMenuProps) {
+export default function ProfileMenu({ model: $v, onAdminNavigate }: ProfileMenuProps) {
   return (
     <>
       {$v?.signedOut ? (
@@ -50,7 +50,7 @@ export default function ProfileMenu({ model: $v }: ProfileMenuProps) {
                     Личный кабинет
                   </Link>{' '}
                   {$v?.isAdmin ? (
-                    <Link className="siteHeaderLink4" role="menuitem" href="/admin">
+                    <Link className="siteHeaderLink4" role="menuitem" href="/admin" onClick={onAdminNavigate}>
                       Админка
                     </Link>
                   ) : null}

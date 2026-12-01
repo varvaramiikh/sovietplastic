@@ -1,9 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import type Logic from '../../../catalog.logic';
-import type { PageBlockModel } from '@/shared/lib/page-block-model';
-export interface TagFilterProps {
-  model: PageBlockModel<ReturnType<Logic['renderVals']>, 'tagOpts'>;
-}
+import type Logic from '../../catalog.logic';
+
+export type FilterOptions = ReturnType<Logic['renderVals']>['tagOpts'];
 
 interface TagPreview {
   count: number;
@@ -48,15 +46,14 @@ function measurePreview(list: HTMLDivElement, button?: HTMLElement): TagPreview 
   return null;
 }
 
-export function useTagFilter(options: TagFilterProps['model']['tagOpts']) {
+export function useFilterOptions(options: FilterOptions) {
   const listId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const toggleRowRef = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<TagPreview | null>(null);
   const hasPreview = !!preview;
   const [isOpen, setOpen] = useState(false);
-  const tags = options ?? [];
-  const selectedCount = tags.filter((tag) => tag.pressed === 'true').length;
+  const selectedCount = options.filter((option) => option.pressed === 'true').length;
   const toggle = () => setOpen((open) => !open);
 
   useLayoutEffect(() => {
@@ -81,5 +78,5 @@ export function useTagFilter(options: TagFilterProps['model']['tagOpts']) {
     return () => observer.disconnect();
   }, [options, hasPreview, isOpen]);
 
-  return { listId, listRef, toggleRowRef, preview, isOpen, tags, selectedCount, toggle };
+  return { listId, listRef, toggleRowRef, preview, isOpen, selectedCount, toggle };
 }

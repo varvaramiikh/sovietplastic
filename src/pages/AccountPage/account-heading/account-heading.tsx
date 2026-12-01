@@ -1,7 +1,7 @@
 import Icon from '@/shared/ui/icon/icon';
 import Image from '@/shared/ui/image/image.tsx';
 import Button from '@/shared/ui/button/button.tsx';
-import Link from '@/shared/ui/link/link.tsx';
+import AdminPanelLink from '@/features/auth/ui/admin-panel-link/admin-panel-link';
 import { type AccountHeadingProps } from './account-heading.logic';
 import './account-heading.module.css';
 
@@ -37,10 +37,7 @@ export default function AccountHeading({ model: $v }: AccountHeadingProps) {
           </Button>{' '}
           {$v?.isAdmin ? (
             <>
-              <Link href="/admin" className="siteBtn spBtnLayout2" onClick={$v?.goAdmin}>
-                <Icon name="accountIcon4" aria-hidden="true" className="spBtnIcon2 iconSize14By14" />
-                Админ-панель
-              </Link>
+              <AdminPanelLink className="spBtnLayout2" onClick={$v?.goAdmin} />
             </>
           ) : null}{' '}
         </div>

@@ -1,4 +1,5 @@
-.tagList { position: relative; align-content: flex-start; }
+.root { min-width: 0; }
+.list { position: relative; align-content: flex-start; }
 
 .toggleRow {
   display: none;
@@ -38,32 +39,31 @@
 .toggle:hover { background: #edf3fa; }
 
 @media (max-width: 1024px) {
-  .root[data-has-more="true"] .label { display: none; }
   .root[data-collapsed="true"] {
     position: relative;
-    padding-bottom: var(--tag-preview-extra-height);
+    padding-bottom: var(--filter-preview-extra-height);
   }
 
-  .tagList[data-collapsed="true"] {
-    max-height: var(--tag-preview-height);
+  .list[data-collapsed="true"] {
+    max-height: var(--filter-preview-height);
     overflow: clip;
   }
 
-  .tagList[data-collapsed="true"] > [data-preview="extra"] { visibility: hidden; }
-  .tagList[data-collapsed="true"] > [data-preview="edge"] {
-    clip-path: inset(0 max(0px, calc(100% - var(--tag-preview-fade-width))) 0 0);
+  .list[data-collapsed="true"] > [data-preview="extra"] { visibility: hidden; }
+  .list[data-collapsed="true"] > [data-preview="edge"] {
+    clip-path: inset(0 max(0px, calc(100% - var(--filter-preview-fade-width))) 0 0);
   }
-  .tagList[data-collapsed="true"] > [data-preview="edge"]:not(:focus-visible) {
-    mask-image: linear-gradient(to right, #000, transparent var(--tag-preview-fade-width));
+  .list[data-collapsed="true"] > [data-preview="edge"]:not(:focus-visible) {
+    mask-image: linear-gradient(to right, #000, transparent var(--filter-preview-fade-width));
   }
 
-  .tagList[data-collapsed="true"] > :focus-visible { outline-offset: -3px; }
+  .list[data-collapsed="true"] > :focus-visible { outline-offset: -3px; }
 
   .toggleRow { display: flex; }
   .toggleRow[data-collapsed="true"] {
     position: absolute;
-    top: var(--tag-preview-button-top);
-    left: var(--tag-preview-button-left);
+    top: var(--filter-preview-button-top);
+    left: var(--filter-preview-button-left);
     z-index: 1;
     width: max-content;
     max-width: 100%;

@@ -155,6 +155,7 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
     [confirmation, setConfirmation] = useState(null),
     [viewer, setViewer] = useState(null);
   const [progress, setProgress] = useState(null);
+  const [navOpen, setNavOpen] = useState(false);
   const writing = useRef(false),
     uploadRequest = useRef(null);
   const leaving = useRef(false);
@@ -166,7 +167,7 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
   }, [columns]);
   useEffect(() => {
     let current = true;
-    document.title = `${section === 'overview' ? 'Обзор' : names[section]} — админ-панель КарболитЪ`;
+    document.title = `${section === 'overview' ? 'Обзор' : names[section]} — админ-панель «Советский пластик»`;
     const editId = new URLSearchParams(window.location.search).get('edit');
     (async () => {
       try {
@@ -241,6 +242,7 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
+    setNavOpen(false);
     const url = event.currentTarget.href;
     if (key === section) navigate();
     else guarded(() => leave(url));
@@ -582,9 +584,11 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
         followSectionLink={followSectionLink}
         guarded={guarded}
         setError={setError}
+        navOpen={navOpen}
+        setNavOpen={setNavOpen}
       />
       <div className="adminApp">
-        <WorkspaceSidebar groups={groups} db={db} section={section} names={names} followSectionLink={followSectionLink} />
+        <WorkspaceSidebar groups={groups} db={db} section={section} names={names} followSectionLink={followSectionLink} open={navOpen} />
         <main className="adminMain">
           {section !== 'overview' && db.migrationRequired && (
             <p className="workspaceWarning" role="status">

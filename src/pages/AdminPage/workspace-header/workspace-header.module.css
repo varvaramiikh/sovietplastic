@@ -1,32 +1,62 @@
-:global(.workspaceTopActions) {
-  gap: 24px;
-  font-size: 14px;
+:global(.adminWorkspace) .header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'brand panel profile';
+  height: var(--workspace-header-height);
+  padding: 0 28px;
+  border-bottom: 1px solid #dce2ea;
+  background: #fff;
+  color: #252932;
+}
+
+.brand { grid-area: brand; justify-self: start; }
+.panelLink { grid-area: panel; }
+.profile { grid-area: profile; }
+.navigationButton { display: none; }
+
+.hamburger {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 -6px currentColor, 0 6px currentColor;
 }
 
 @media (max-width: 1024px) {
-  :global(.workspaceTopActions) {
+  :global(.adminWorkspace) .header {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'navigation brand panel profile';
     gap: 12px;
+    padding-inline: 20px;
   }
-  :global(.workspaceTopActions .awTopActionsLabel) { display: none; }
+
+  .navigationButton {
+    display: grid;
+    grid-area: navigation;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #c9d1db;
+    border-radius: 6px;
+    background: #fff;
+    color: #252932;
+    cursor: pointer;
+  }
+
+  .navigationButton:hover, .navigationButton[aria-expanded='true'] { background: #f0eeea; }
+  .navigationButton:focus-visible { outline: 2px solid #252932; outline-offset: 2px; }
 }
 
-@media (max-width: 900px) {
-  :global(.workspaceTopbar .adminToplink) {
-    font-size: 12px;
+@media (max-width: 600px) {
+  :global(.adminWorkspace) .header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'navigation brand profile' 'panel panel panel';
+    grid-template-rows: 40px 40px;
+    gap: 8px 10px;
+    padding: 9px 16px 10px;
   }
-}
 
-@media (max-width: 560px) {
-  :global(.adminWorkspace .adminTopbar) {
-    height: auto;
-    min-height: 64px;
-    padding: 10px 16px;
-    flex-wrap: wrap;
-  }
-}
-
-@media (max-width: 560px) {
-  :global(.workspaceTopActions) {
-    font-size: 12px;
-  }
+  .brand { min-width: 0; }
+  .profile :global(.siteHeaderProfileMenu) { z-index: 2; }
 }

@@ -3,10 +3,10 @@ import Link from '@/shared/ui/link/link';
 import { type WorkspaceSidebarProps } from './workspace-sidebar.logic';
 import './workspace-sidebar.module.css';
 
-export default function WorkspaceSidebar({ groups, db, section, names, followSectionLink }: WorkspaceSidebarProps) {
+export default function WorkspaceSidebar({ groups, db, section, names, followSectionLink, open }: WorkspaceSidebarProps) {
   return (
     <>
-      <aside className="adminSide">
+      <aside className="adminSide" id="workspace-navigation" data-expanded={open}>
         <nav className="adminNav" aria-label="Разделы админ-панели">
           <Link
             href={ROUTES.Admin}

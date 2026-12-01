@@ -40,27 +40,25 @@ export default function UserEditor({ edit, draft, patch, db, me, thumb }: UserEd
           </div>
         ))}
       </dl>
-      <label className="workspaceCheck">
+      <label className="adminSwitch workspaceAdminSwitch">
         <input
-          className="awCheckInput6"
           type="checkbox"
+          role="switch"
           checked={!!draft.isAdmin}
           disabled={edit.id === me.id}
           onChange={(event) => patch({ isAdmin: event.target.checked })}
         />
+        <span className="adminSwitchUi" aria-hidden="true" />
         Доступ к админ-панели
       </label>
-      <label className="adminSwitch workspaceBlockSwitch">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={!!draft.isBlocked}
-          disabled={edit.id === me.id || db.migrationRequired}
-          onChange={(event) => patch({ isBlocked: event.target.checked })}
-        />
-        <span className="adminSwitchUi" aria-hidden="true" />
-        Заблокировать пользователя
-      </label>
+      <button
+        type="button"
+        className="workspaceBlockButton"
+        disabled={edit.id === me.id || db.migrationRequired}
+        onClick={() => patch({ isBlocked: !draft.isBlocked })}
+      >
+        {draft.isBlocked ? 'Разблокировать пользователя' : 'Заблокировать пользователя'}
+      </button>
       {edit.id === me.id && (
         <p className="adminHint">Нельзя заблокировать себя или снять с себя права администратора.</p>
       )}

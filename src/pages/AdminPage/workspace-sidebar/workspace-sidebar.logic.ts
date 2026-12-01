@@ -6,5 +6,6 @@ export interface WorkspaceSidebarProps {
   db: Record<AdminSection, unknown[]>;
   section: AdminPageSection;
   names: Record<AdminSection, string>;
+  open: boolean;
   followSectionLink: (event: MouseEvent<HTMLAnchorElement>, section: AdminPageSection) => void;
 }
