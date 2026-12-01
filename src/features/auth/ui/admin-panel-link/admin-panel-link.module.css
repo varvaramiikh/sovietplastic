@@ -12,10 +12,6 @@
   white-space: nowrap;
 }
 
-.link.link:hover, .link.link:focus-visible {
-  color: #fff;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
+.link.link:hover, .link.link:focus-visible { color: var(--site-header-hover-color); }
 
 .link.link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

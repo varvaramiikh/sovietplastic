@@ -7,9 +7,7 @@ export default function CatalogResultsSummary({ model: $v }: CatalogResultsSumma
     <>
       <div className="spWrapGroup5">
         <p className="spWrapText" aria-live="polite">
-          <span className="catalogResultCount">
-            <strong className="spWrapEmphasis">{$v?.foundText}</strong>
-          </span>
+          <span className="catalogResultCount catalogControlText">{$v?.foundText}</span>
         </p>{' '}
         {$v?.hasFilters ? (
           <>

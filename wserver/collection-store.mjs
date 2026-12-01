@@ -1,51 +1,8 @@
-import { mkdir, readFile, writeFile, rename, unlink } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
-import { randomUUID } from 'node:crypto';
 const fail = (status, message) => {
   throw Object.assign(new Error(message), { status });
 };
 
 export function createCollectionStore(pool) {
-  const directory = process.env.COLLECTIONS_DIR || fileURLToPath(new URL('./data/collections/', import.meta.url));
-  const queues = new Map();
-  const path = (userId) => {
-    if (!Number.isSafeInteger(userId) || userId < 1) fail(400, 'Некорректный аккаунт.');
-    return join(directory, userId + '.json');
-  };
-  async function flags(userId) {
-    try {
-      return { exists: true, entries: JSON.parse(await readFile(path(userId), 'utf8')) };
-    } catch (e) {
-      if (e.code === 'ENOENT') return { exists: false, entries: {} };
-      throw e;
-    }
-  }
-  async function write(userId, entries) {
-    await mkdir(directory, { recursive: true });
-    const target = path(userId),
-      temporary = target + '.' + randomUUID() + '.tmp';
-    try {
-      await writeFile(temporary, JSON.stringify(entries), { flag: 'wx', mode: 0o600 });
-      await rename(temporary, target);
-    } finally {
-      try {
-        await unlink(temporary);
-      } catch (e) {
-        if (e.code !== 'ENOENT') throw e;
-      }
-    }
-  }
-  async function serialized(userId, action) {
-    const previous = queues.get(userId) || Promise.resolve();
-    const current = previous.catch(() => {}).then(action);
-    queues.set(userId, current);
-    try {
-      return await current;
-    } finally {
-      if (queues.get(userId) === current) queues.delete(userId);
-    }
-  }
   const validate = (body, user, allowed) => {
     if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some((k) => !allowed.includes(k)))
       fail(400, 'Некорректные поля коллекции.');
@@ -53,8 +10,12 @@ export function createCollectionStore(pool) {
     if (!Number.isSafeInteger(body.figureId) || body.figureId < 1) fail(400, 'Некорректная статуэтка.');
   };
   async function read(user) {
-    if (queues.has(user.id)) await queues.get(user.id).catch(() => {});
-    const stored = await flags(user.id);
+    const { rows: collection } = await pool.query(
+      `SELECT u.collection_initialized, f.figure_id, f.want, f.have
+       FROM public.users u LEFT JOIN public.user_collection_flag f ON f.user_id=u.id
+       WHERE u.id=$1`,
+      [user.id],
+    );
     const rows = (
       await pool.query(
         'SELECT figure_id,comment1,price FROM public.user_note WHERE user_id=$1 ORDER BY modify_date,id',
@@ -62,8 +23,10 @@ export function createCollectionStore(pool) {
       )
     ).rows;
     const entries = {};
-    for (const [id, value] of Object.entries(stored.entries))
-      entries[id] = { want: !!value.want, have: !!value.have, note: '', price: '' };
+    for (const flag of collection) {
+      if (flag.figure_id !== null)
+        entries[flag.figure_id] = { want: flag.want, have: flag.have, note: '', price: '' };
+    }
     for (const row of rows)
       entries[row.figure_id] = {
         want: false,
@@ -73,31 +36,52 @@ export function createCollectionStore(pool) {
         price: Number(row.price) ? String(Number(row.price)) : '',
 
       };
-    return { userId: user.id, entries, canImportLegacy: !stored.exists && rows.length === 0 };
+    return { userId: user.id, entries, canImportLegacy: collection[0]?.collection_initialized === false && rows.length === 0 };
   }
   async function setFlags(body, user) {
     validate(body, user, ['ownerId', 'figureId', 'want', 'have']);
     const fields = ['want', 'have'].filter((k) => k in body);
     if (!fields.length || fields.some((k) => typeof body[k] !== 'boolean'))
       fail(400, 'Отметки должны быть логическими значениями.');
-    await serialized(user.id, async () => {
-      if (
-        fields.some((k) => body[k]) &&
-        !(
-          await pool.query(
-            'SELECT 1 FROM public.figure f LEFT JOIN public.kind k ON k.id=f.kind_id WHERE f.id=$1 AND f.visible AND (f.kind_id IS NULL OR k.visible)',
-            [body.figureId],
-          )
-        ).rowCount
-      )
-        fail(404, 'Статуэтка недоступна.');
-      const stored = await flags(user.id);
-      const entry = { want: false, have: false, ...stored.entries[body.figureId] };
-      for (const field of fields) entry[field] = body[field];
-      if (entry.want || entry.have) stored.entries[body.figureId] = entry;
-      else delete stored.entries[body.figureId];
-      await write(user.id, stored.entries);
-    });
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const account = await client.query(
+        'UPDATE public.users SET collection_initialized=true WHERE id=$1 AND NOT is_blocked RETURNING id',
+        [user.id],
+      );
+      if (!account.rowCount) fail(401, 'Войдите в аккаунт.');
+      const values = [user.id, body.figureId, body.want ?? null, body.have ?? null];
+      if (body.want === true || body.have === true) {
+        const saved = await client.query(
+          `INSERT INTO public.user_collection_flag AS flags (user_id,figure_id,want,have)
+           SELECT $1,f.id,coalesce($3,false),coalesce($4,false)
+           FROM public.figure f LEFT JOIN public.kind k ON k.id=f.kind_id
+           WHERE f.id=$2 AND f.visible AND (f.kind_id IS NULL OR k.visible)
+           ON CONFLICT (user_id,figure_id) DO UPDATE
+           SET want=coalesce($3,flags.want),have=coalesce($4,flags.have)`,
+          values,
+        );
+        if (!saved.rowCount) fail(404, 'Статуэтка недоступна.');
+      } else {
+        await client.query(
+          `UPDATE public.user_collection_flag SET want=coalesce($3,want),have=coalesce($4,have)
+           WHERE user_id=$1 AND figure_id=$2`,
+          values,
+        );
+        await client.query(
+          'DELETE FROM public.user_collection_flag WHERE user_id=$1 AND figure_id=$2 AND NOT want AND NOT have',
+          values.slice(0, 2),
+        );
+      }
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      if (error.code === '23503') fail(404, 'Статуэтка недоступна.');
+      throw error;
+    } finally {
+      client.release();
+    }
     return read(user);
   }
   async function setNote(body, user) {

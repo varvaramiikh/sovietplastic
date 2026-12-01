@@ -25,7 +25,8 @@ html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,b
 .siteMore:hover{border-color:#1B2A41}
 .siteMore svg{transition:transform .2s ease}
 .siteChips{display:flex;flex-wrap:wrap;gap:8px}
-.filterChip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid #C9D1DB;border-radius:6px;background:#FFFFFF;color:#252932;font-family:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.filterChip,.catalogControlText{color:#252932;font-family:inherit;font-size:14px;font-weight:400;letter-spacing:normal;text-transform:none}
+.filterChip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid #C9D1DB;border-radius:6px;background:#FFFFFF;cursor:pointer;white-space:nowrap}
 .filterChip:hover{border-color:#1B2A41;color:#1B2A41}
 .siteChipN{font-size:12px;color:#4E6488}
 .isActiveFilter,.isActiveFilter:hover{background:#1B2A41;border-color:#1B2A41;color:#FFFFFF}

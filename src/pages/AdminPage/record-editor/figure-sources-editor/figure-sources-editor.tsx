@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { type FigureSourcesEditorProps } from './figure-sources-editor.logic';
+import styles from './figure-sources-editor.module.css';
 
 export default function FigureSourcesEditor({
   label,
@@ -54,7 +55,7 @@ export default function FigureSourcesEditor({
               onChange={(event) => patch({ comment: event.target.value })}
             />
           </Field>
-          <label className="workspaceCheck">
+          <label className={styles.check}>
             <input
               className="awCheckInput2"
               type="checkbox"

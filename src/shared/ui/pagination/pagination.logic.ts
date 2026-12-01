@@ -3,6 +3,7 @@ export interface PaginationProps {
   pageCount: number;
   onPageChange: (page: number) => void;
   label: string;
+  showSinglePage?: boolean;
 }
 
 export function paginationItems(page: number, count: number): Array<number | 'before' | 'after'> {

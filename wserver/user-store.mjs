@@ -1,8 +1,8 @@
 import pg from 'pg';
-import { changeAvatar, withAvatar } from './profile-avatar.mjs';
+import { avatarBytes as testAvatarBytes, changeAvatar, withAvatar } from './profile-avatar.mjs';
 import { readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 const conflict = () => { throw Object.assign(new Error('Почта уже используется.'), { status: 409 }); };
 function verifyProfileOwner(user, blocked, passwordChange) {
@@ -14,7 +14,7 @@ const normalize = row => row && ({
   id: row.id, name: row.name, email: row.email,
   password: row.password, isAdmin: !!row.is_admin,
   isBlocked: !!row.is_blocked,
-
+  avatar: row.avatar_version ? `/api/auth/avatar?v=${row.id}-${row.avatar_version}` : '',
 });
 
 export function createUserStore() {
@@ -25,11 +25,14 @@ export function createUserStore() {
       max: 5, connectionTimeoutMillis: 5000,
     });
     pool.on('error', e => console.error('PostgreSQL connection error:', e.code || 'connection closed'));
+    const userQuery = `SELECT u.id,u.name,u.email,u.password,u.is_admin,u.is_blocked,a.version AS avatar_version
+      FROM public.users u LEFT JOIN public.user_avatar a ON a.user_id=u.id`;
     return {
       kind: 'postgres',
       pool,
-      async findById(id) { return withAvatar(normalize((await pool.query('SELECT * FROM public.users WHERE id=$1', [id])).rows[0])); },
-      async findByEmail(email) { return withAvatar(normalize((await pool.query('SELECT * FROM public.users WHERE lower(email)=$1 ORDER BY id LIMIT 1', [email])).rows[0])); },
+      async findById(id) { return normalize((await pool.query(userQuery + ' WHERE u.id=$1', [id])).rows[0]); },
+      async findByEmail(email) { return normalize((await pool.query(userQuery + ' WHERE lower(u.email)=$1 ORDER BY u.id LIMIT 1', [email])).rows[0]); },
+      async avatarBytes(id) { return (await pool.query('SELECT image FROM public.user_avatar WHERE user_id=$1', [id])).rows[0]?.image; },
       async create({ name, email, password }) {
         const client = await pool.connect();
         try {
@@ -48,21 +51,29 @@ export function createUserStore() {
       },
       async updateProfile(id, { name, avatar, passwordChange }) {
         const client = await pool.connect();
-        let undoAvatar;
         try {
           await client.query('BEGIN');
           const actor = (await client.query('SELECT * FROM public.users WHERE id=$1 FOR UPDATE', [id])).rows[0];
           verifyProfileOwner(actor, actor?.is_blocked, passwordChange);
-          const result = await client.query(
-            'UPDATE public.users SET name=$1,modify_date=now(),modified_by=$2,password=COALESCE($4,password) WHERE id=$3 RETURNING *',
+          await client.query(
+            'UPDATE public.users SET name=$1,modify_date=now(),modified_by=$2,password=COALESCE($4,password) WHERE id=$3',
             [name, String(id), id, passwordChange?.next ?? null],
           );
-          undoAvatar = await changeAvatar(id, avatar);
+          if (avatar === '') {
+            await client.query('DELETE FROM public.user_avatar WHERE user_id=$1', [id]);
+          } else if (avatar !== undefined) {
+            const bytes = Buffer.from(avatar.slice(avatar.indexOf(',') + 1), 'base64');
+            await client.query(
+              `INSERT INTO public.user_avatar (user_id,version,image) VALUES ($1,$2,$3)
+               ON CONFLICT (user_id) DO UPDATE SET version=EXCLUDED.version,image=EXCLUDED.image`,
+              [id, randomUUID(), bytes],
+            );
+          }
+          const user = normalize((await client.query(userQuery + ' WHERE u.id=$1', [id])).rows[0]);
           await client.query('COMMIT');
-          return withAvatar(normalize(result.rows[0]));
+          return user;
         } catch (e) {
           await client.query('ROLLBACK');
-          if (undoAvatar) await undoAvatar();
           throw e;
         } finally { client.release(); }
       },
@@ -73,10 +84,19 @@ export function createUserStore() {
         );
         return result.rowCount === 1;
       },
-      async check() { await pool.query('SELECT id,email,password,is_admin FROM public.users LIMIT 0'); },
+      async check() {
+        const { rows } = await pool.query(`SELECT to_regclass('public.user_avatar') IS NOT NULL
+          AND to_regclass('public.user_collection_flag') IS NOT NULL
+          AND to_regclass('public.material_asset_chunk') IS NOT NULL AS ready`);
+        if (!rows[0].ready)
+          throw Object.assign(new Error('Подключите базу с таблицами профиля и отметок коллекции.'), { code: 'STORAGE_MIGRATION_REQUIRED' });
+        await pool.query(userQuery + ' LIMIT 0');
+      },
       async close() { await pool.end(); },
     };
   }
+  if (process.env.NODE_ENV !== 'test')
+    throw new Error('Укажите настройки PostgreSQL в wserver/.env.');
   const dir = process.env.AUTH_DATA_DIR || fileURLToPath(new URL('./data/', import.meta.url));
   mkdirSync(dir, { recursive: true });
   const file = dir + '/users.json';
@@ -85,6 +105,7 @@ export function createUserStore() {
   const profileUpdates = new Map();
   return {
     kind: 'json',
+    avatarBytes: testAvatarBytes,
     async findById(id) { return withAvatar(read().find(u => u.id === id)); },
     async findByEmail(email) { return withAvatar(read().find(u => String(u.email || '').toLowerCase() === email)); },
     async create(data) {

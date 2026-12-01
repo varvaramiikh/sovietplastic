@@ -2,6 +2,20 @@
 
 :global(.siteMaterialSearch input) { box-sizing:border-box; width:100%; min-width:0; padding:14px 16px; border:1px solid #C9D1DB; border-radius:6px; background:#fff; color:#252932; font:inherit; font-size:16px; }
 
+:global(.materialSearchField) { position: relative; }
+
+:global(.materialSearchIcon) {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+:global(.materialSearchField input) { padding-inline-start: 44px; }
+
 :global(.siteMaterialSearch input:focus-visible) { outline:2px solid #A9B9D2; outline-offset:2px; border-color:#4E6488; }
 
 :global(.siteMaterialCount) { margin:0 0 24px; color:#4E6488; font-size:14px; }

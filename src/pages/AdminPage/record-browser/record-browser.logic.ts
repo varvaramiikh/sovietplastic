@@ -14,6 +14,7 @@ export interface RecordBrowserProps {
   setKindFilter: any;
   visibility: any;
   setVisibility: any;
+  changeCatalogTypesVisibility: (showCatalogTypes: boolean) => void;
   columns: any;
   setColumns: any;
   optionalColumns: any;
@@ -25,8 +26,6 @@ export interface RecordBrowserProps {
   label: any;
   currentPage: any;
   pageCount: any;
-  per: any;
-  setPer: any;
   Visibility: any;
   formatArticleDate: any;
 }

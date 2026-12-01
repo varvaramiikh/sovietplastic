@@ -39,6 +39,7 @@
 
 :global(.kHeadLink.kHeadLink) {
   display: inline-flex;
+  justify-self: start;
   align-items: center;
   gap: 14px;
   padding-bottom: 8px;

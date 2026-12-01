@@ -1,26 +1,13 @@
 // @ts-nocheck
-import RecordEditor from './record-editor/record-editor';
-import PhotoViewer from './photo-viewer/photo-viewer';
-import WorkspaceHeader from './workspace-header/workspace-header';
-import WorkspaceSidebar from './workspace-sidebar/workspace-sidebar';
-import RecordBrowser from './record-browser/record-browser';
-import AdminOverview from './sections/dash/dash';
-import WorkspaceConfirmation from './workspace-confirmation/workspace-confirmation';
-import { calendarDate, formatArticleDate } from '../../../shared/calendar-date.mjs';
+import { calendarDate } from '../../../../shared/calendar-date.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { ADMIN_SECTION_ROUTES, type AdminPageSection } from '@/app/routes';
 import { authRequest } from '@/api/auth';
-import { usePageStyles } from '@/shared/lib/use-page-styles';
 import { publicUrl } from '@/shared/lib/urls';
-import Link from '@/shared/ui/link/link';
-import LoadingLine from '@/shared/ui/loading-line/loading-line';
 import { deleteMaterialFile, uploadMaterialFile } from '@/api/material-files';
-import { signOut } from '@/features/auth/model/auth';
-import { loadServerDb, saveServerDb } from '@/data/serverDb';
-import css from './admin.css?raw';
-import './admin-workspace.css';
+import { loadServerDb, saveCatalogTypesVisibility, saveServerDb } from '@/data/serverDb';
 
-const names = {
+export const names = {
   figures: 'Статуэтки',
   infos: 'Материалы',
   banners: 'Баннеры',
@@ -29,7 +16,7 @@ const names = {
   tags: 'Теги',
   users: 'Пользователи',
 };
-const singular = {
+export const singular = {
   figures: 'Статуэтка',
   infos: 'Материал',
   banners: 'Баннер',
@@ -38,12 +25,12 @@ const singular = {
   tags: 'Тег',
   users: 'Пользователь',
 };
-const groups = [
+export const groups = [
   ['Основная информация', ['figures', 'infos', 'banners']],
   ['Справочники', ['kinds', 'authors', 'tags']],
   ['Администрирование', ['users']],
 ];
-const optionalColumns = [
+export const optionalColumns = [
   ['author', 'Автор'],
   ['factory', 'Производитель'],
   ['photos', 'Фотографии, шт.'],
@@ -52,15 +39,15 @@ const optionalColumns = [
 ];
 const copy = (value) => structuredClone(value);
 const nextId = (rows) => Math.max(0, ...rows.map((row) => row.id)) + 1;
-const date = (value) => (value ? new Date(value).toLocaleString('ru-RU') : '—');
-const size = (bytes) =>
+export const date = (value) => (value ? new Date(value).toLocaleString('ru-RU') : '—');
+export const size = (bytes) =>
   bytes >= 1024 ** 3
     ? (bytes / 1024 ** 3).toFixed(2) + ' ГБ'
     : bytes >= 1024 ** 2
       ? (bytes / 1024 ** 2).toFixed(1) + ' МБ'
       : Math.ceil(bytes / 1024) + ' КБ';
-const label = (row) => row?.name || row?.tagText || 'Без названия';
-const thumb = (db, figure) => {
+export const label = (row) => row?.name || row?.tagText || 'Без названия';
+export const thumb = (db, figure) => {
   const photos = db.photos.filter((photo) => photo.figureId === figure.id);
   const photo =
     photos.find((photo) => photo.id === figure.pictureMainId) || photos.find((photo) => photo.isMain) || photos[0];
@@ -73,28 +60,12 @@ const dataUrl = (file) =>
     reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
     reader.readAsDataURL(file);
   });
-async function picture(file) {
+export async function picture(file) {
   if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type))
     throw new Error('Выберите JPEG, PNG, WebP или GIF.');
   if (file.size > 10 * 1024 * 1024) throw new Error('Фотография больше 10 МБ.');
   return dataUrl(file);
 }
-function Visibility({ visible }) {
-  return (
-    <span className={'workspaceVisibility ' + (visible ? 'isPublished' : 'isHidden')}>
-      {visible ? 'Показывается' : 'Скрыто'}
-    </span>
-  );
-}
-function Field({ title, children }) {
-  return (
-    <label className="workspaceField">
-      <span className="awFieldLabel">{title}</span>
-      {children}
-    </label>
-  );
-}
-
 function createEdit(db, section, record) {
   let draft = record ? copy(record) : { name: '', visible: false };
   if (section === 'figures')
@@ -130,8 +101,7 @@ function clearEditUrl() {
   }
 }
 
-export default function AdminWorkspace({ section }: { section: AdminPageSection }) {
-  usePageStyles(css);
+export function useAdminWorkspace(section: AdminPageSection) {
   const [db, setDb] = useState(null),
     [me, setMe] = useState(null),
     [error, setError] = useState('');
@@ -139,7 +109,6 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
     [tab, setTab] = useState('main');
   const [q, setQ] = useState(''),
     [page, setPage] = useState(1),
-    [per, setPer] = useState(25),
     [sort, setSort] = useState({ key: 'id', direction: -1 });
   const [columns, setColumns] = useState(() => {
       try {
@@ -240,7 +209,14 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
     window.location.assign(url);
   }
   function followSectionLink(event, key) {
-    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
       return;
     event.preventDefault();
     setNavOpen(false);
@@ -260,14 +236,14 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
       setMessage('');
     });
   }
-  async function persist(next, success = 'Изменения сохранены') {
+  async function saveChanges(write, success) {
     if (writing.current) throw new Error('Дождитесь завершения сохранения.');
     writing.current = true;
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      const saved = await saveServerDb(next);
+      const saved = await write();
       setDb(saved);
       setMessage(success);
       return saved;
@@ -278,6 +254,18 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
       writing.current = false;
       setBusy(false);
     }
+  }
+  function persist(next, success = 'Изменения сохранены') {
+    return saveChanges(() => saveServerDb(next), success);
+  }
+  async function changeCatalogTypesVisibility(showCatalogTypes) {
+    if (busy || writing.current) return;
+    try {
+      await saveChanges(
+        async () => ({ ...db, showCatalogTypes: await saveCatalogTypesVisibility(showCatalogTypes) }),
+        showCatalogTypes ? 'Фильтр «Типы» включён' : 'Фильтр «Типы» скрыт',
+      );
+    } catch {}
   }
   async function save(event) {
     event?.preventDefault();
@@ -468,51 +456,59 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
       },
     });
   }
-  function Notes({ rows }) {
-    return (
-      <section className="workspaceNotes">
-        <h2 className="awNotesHeading">Заметки пользователей</h2>
-        <p className="adminSub">Всего: {rows.length}</p>
-        {rows.length ? (
-          rows.map((note) => (
-            <article className="adminCard" key={note.id}>
-              <strong className="aCardEmphasis">
-                {label(db.users.find((user) => user.id === note.userId))}
-              </strong>
-              {[note.comment1, note.comment2, note.comment3].filter(Boolean).map((text, index) => (
-                <p key={index} className="workspaceNoteText">
-                  {text}
-                </p>
-              ))}
-              <p className="adminHint">
-                {Number(note.price) ? `${Number(note.price).toLocaleString('ru-RU')}` : 'Цена не указана'} ·{' '}
-                {date(note.modifyDate || note.createDate)}
-              </p>
-            </article>
-          ))
-        ) : (
-          <p className="adminHint">Заметок пока нет.</p>
-        )}
-      </section>
-    );
-  }
-  if (!db || !me) {
-    if (!error) return <LoadingLine label="Загрузка админки" />;
-    return (
-      <div className="adminGate">
-        <div className="aGateGroup">
-          <h1 className="aGateTitle">Нет доступа</h1>
-          <p className="aGateText" role="alert">
-            {error}
-          </p>
-          <Link className="adminBtn" href="/login">
-            Войти на сайте
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const chooseSort = (key) => {
+    setSort((current) => ({ key, direction: current.key === key ? -current.direction : 1 }));
+    setPage(1);
+  };
+  return {
+    db,
+    me,
+    error,
+    setError,
+    edit,
+    tab,
+    setTab,
+    q,
+    setQ,
+    page,
+    setPage,
+    sort,
+    columns,
+    setColumns,
+    kindFilter,
+    setKindFilter,
+    visibility,
+    setVisibility,
+    busy,
+    setBusy,
+    message,
+    confirmation,
+    setConfirmation,
+    viewer,
+    setViewer,
+    progress,
+    navOpen,
+    setNavOpen,
+    uploadRequest,
+    dirty,
+    guarded,
+    navigate,
+    followSectionLink,
+    open,
+    changeCatalogTypesVisibility,
+    save,
+    askDelete,
+    addPhotos,
+    mainPhoto,
+    deletePhoto,
+    attachFiles,
+    deleteFile,
+    patch,
+    chooseSort,
+  };
+}
 
+export function getWorkspaceRecords({ db, section, edit, q, kindFilter, visibility, sort, page }) {
   const draft = edit?.draft,
     record = edit?.id ? db[section].find((row) => row.id === edit.id) : null;
   const photos =
@@ -544,153 +540,14 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
         : String(left ?? '').localeCompare(String(right ?? ''), 'ru')) * sort.direction
     );
   });
-  const pageCount = Math.max(1, Math.ceil(rows.length / per)),
+  const rowsPerPage = 25;
+  const pageCount = Math.max(1, Math.ceil(rows.length / rowsPerPage)),
     currentPage = Math.min(page, pageCount),
-    shown = rows.slice((currentPage - 1) * per, currentPage * per);
-  const chooseSort = (key) => {
-    setSort((current) => ({ key, direction: current.key === key ? -current.direction : 1 }));
-    setPage(1);
-  };
-  const head = (title, key) => (
-    <th
-      className="adminTh"
-      key={key || title}
-      scope="col"
-      aria-sort={key === sort.key ? (sort.direction > 0 ? 'ascending' : 'descending') : undefined}
-    >
-      {key ? (
-        <button className="adminButton" type="button" onClick={() => chooseSort(key)}>
-          {title}
-          {sort.key === key ? (sort.direction > 0 ? ' ↑' : ' ↓') : ''}
-        </button>
-      ) : (
-        title
-      )}
-    </th>
-  );
+    shown = rows.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
   const references = section === 'kinds' || section === 'authors' || section === 'tags';
   const usage = (row) =>
     section === 'tags'
       ? db.figureTags.filter((link) => link.tagId === row.id).length
       : db.figures.filter((figure) => figure[section === 'kinds' ? 'kindId' : 'authorId'] === row.id).length;
-  return (
-    <div className="adminWorkspace">
-      <WorkspaceHeader
-        me={me}
-        signOut={signOut}
-        followSectionLink={followSectionLink}
-        guarded={guarded}
-        setError={setError}
-        navOpen={navOpen}
-        setNavOpen={setNavOpen}
-      />
-      <div className="adminApp">
-        <WorkspaceSidebar groups={groups} db={db} section={section} names={names} followSectionLink={followSectionLink} open={navOpen} />
-        <main className="adminMain">
-          {section !== 'overview' && db.migrationRequired && (
-            <p className="workspaceWarning" role="status">
-              Обновление базы данных ещё не применено. Баннеры, вложения к материалам и блокировка пользователей
-              временно недоступны.
-            </p>
-          )}
-          {section === 'infos' && !db.materialPublicationAvailable && (
-            <p className="workspaceWarning" role="status">
-              Для управления публикацией материалов выполните файл database/migrations/20261123_material_publication.sql
-              в pgAdmin под владельцем базы, затем обновите эту страницу.
-            </p>
-          )}
-          {error && (
-            <p className="workspaceError" role="alert">
-              {error}
-            </p>
-          )}
-          {message && (
-            <p className="workspaceSuccess" role="status">
-              {message}
-            </p>
-          )}
-          {section === 'overview' ? (
-            <AdminOverview db={db} singular={singular} />
-          ) : !edit ? (
-            <>
-              <RecordBrowser
-                busy={busy}
-                db={db}
-                section={section}
-                names={names}
-                rows={rows}
-                shown={shown}
-                q={q}
-                setQ={setQ}
-                setPage={setPage}
-                kindFilter={kindFilter}
-                setKindFilter={setKindFilter}
-                visibility={visibility}
-                setVisibility={setVisibility}
-                columns={columns}
-                setColumns={setColumns}
-                optionalColumns={optionalColumns}
-                open={open}
-                head={head}
-                references={references}
-                usage={usage}
-                thumb={thumb}
-                label={label}
-                currentPage={currentPage}
-                pageCount={pageCount}
-                per={per}
-                setPer={setPer}
-                Visibility={Visibility}
-                formatArticleDate={formatArticleDate}
-              />
-            </>
-          ) : (
-            <RecordEditor
-              save={save}
-              section={section}
-              singular={singular}
-              edit={edit}
-              draft={draft}
-              navigate={navigate}
-              busy={busy}
-              label={label}
-              tab={tab}
-              setTab={setTab}
-              db={db}
-              Field={Field}
-              patch={patch}
-              record={record}
-              addPhotos={addPhotos}
-              photos={photos}
-              setViewer={setViewer}
-              mainPhoto={mainPhoto}
-              deletePhoto={deletePhoto}
-              Notes={Notes}
-              progress={progress}
-              uploadRequest={uploadRequest}
-              attachFiles={attachFiles}
-              attached={attached}
-              size={size}
-              deleteFile={deleteFile}
-              references={references}
-              askDelete={askDelete}
-              dirty={dirty}
-              names={names}
-              me={me}
-              date={date}
-              thumb={thumb}
-              open={open}
-              picture={picture}
-              setError={setError}
-              setBusy={setBusy}
-            />
-          )}
-        </main>
-      </div>
-      {confirmation && (
-        <WorkspaceConfirmation confirmation={confirmation} busy={busy} setConfirmation={setConfirmation} />
-      )}
-      {viewer && <PhotoViewer viewer={viewer} setViewer={setViewer} />}
-    </div>
-  );
+  return { draft, record, photos, attached, rows, pageCount, currentPage, shown, references, usage };
 }

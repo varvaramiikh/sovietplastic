@@ -1,9 +1,10 @@
 import { type WorkspaceConfirmationProps } from './workspace-confirmation.logic';
+import styles from './workspace-confirmation.module.css';
 
 export default function WorkspaceConfirmation({ confirmation, busy, setConfirmation }: WorkspaceConfirmationProps) {
   return (
     <>
-      <div className="workspaceModalMask">
+      <div className={styles.backdrop}>
         <section
           role="alertdialog"
           aria-modal="true"

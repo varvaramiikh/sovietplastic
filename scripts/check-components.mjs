@@ -1,5 +1,6 @@
 import { build } from 'esbuild';
-import { writeFileSync, unlinkSync, readdirSync } from 'node:fs';
+import { writeFileSync, unlinkSync, readdirSync, readFileSync } from 'node:fs';
+import ts from 'typescript';
 const outfile = new URL('./.components-check.mjs', import.meta.url);
 const source = `
 import assert from 'node:assert/strict';
@@ -69,14 +70,33 @@ try {
  const result = await build({ stdin: { contents: source, resolveDir: process.cwd(), loader: 'js' }, tsconfig: 'tsconfig.app.json', define: { 'import.meta.env': JSON.stringify({ BASE_URL: '/', VITE_STATIC_DEMO: 'false' }) }, bundle: true, jsx: 'automatic', resolveExtensions: ['.ts', '.tsx', '.js', '.jsx', '.json'], platform: 'node', format: 'esm', packages: 'external', loader: { '.css': 'empty', '.module.css': 'empty' }, write: false });
  writeFileSync(outfile, result.outputFiles[0].contents);
  await import(outfile.href);
+ const srcRoot = new URL('../src/', import.meta.url);
+ function checkMarkup(file) {
+   const source = ts.createSourceFile(file.pathname, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+   function visit(node) {
+     const forbiddenAttribute = ts.isJsxAttribute(node) && node.name.getText(source) === 'style';
+     const forbiddenTag = (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+       ['svg', 'path', 'style'].includes(node.tagName.getText(source));
+     if (forbiddenAttribute || forbiddenTag) {
+       const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
+       throw new Error(`Inline SVG or styles in ${file.href.slice(srcRoot.href.length)}:${line + 1}`);
+     }
+     ts.forEachChild(node, visit);
+   }
+   visit(source);
+ }
+
  function checkBlock(directory, name, required = false) {
    const entries = readdirSync(directory, { withFileTypes: true });
    const files = entries.filter(entry => entry.isFile()).map(entry => entry.name);
    if (required || files.includes(name + '.tsx')) {
-     const expected = [name + '.module.css', name + '.logic.ts', name + '.tsx'];
+     const expected = [name + '.tsx', name + '.module.css', name + '.logic.ts'];
      if (!/^[a-z]+(?:-[a-z0-9]+)*$/.test(name) || !expected.every(file => files.includes(file))) {
        throw new Error('Invalid component folder: ' + directory.pathname);
      }
+   }
+   for (const file of files.filter(file => file.endsWith('.tsx'))) {
+     checkMarkup(new URL(file, directory));
    }
    for (const entry of entries.filter(entry => entry.isDirectory())) {
      checkBlock(new URL(entry.name + '/', directory), entry.name);
@@ -86,6 +106,6 @@ try {
    const root = new URL('../src/' + group + '/', import.meta.url);
    for (const name of readdirSync(root)) checkBlock(new URL(name + '/', root), name, true);
  }
- checkBlock(new URL('../src/pages/', import.meta.url), 'pages');
- console.log('OK: component folders use kebab-case and contain TSX, CSS Module and logic files.');
+ checkBlock(srcRoot, 'src');
+ console.log('OK: component folders have TSX, CSS modules and logic files. TSX has no inline SVG or styles.');
 } finally { try { unlinkSync(outfile); } catch {} }

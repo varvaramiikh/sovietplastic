@@ -1,6 +1,6 @@
 import { ADMIN_SECTION_ROUTES, type AdminSection } from '@/app/routes';
 import { routePath } from '@/shared/lib/urls';
-import AdminWorkspace from './admin-workspace';
+import AdminWorkspace from './admin-workspace/admin-workspace';
 
 const sections = Object.keys(ADMIN_SECTION_ROUTES) as AdminSection[];
 

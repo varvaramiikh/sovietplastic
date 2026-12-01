@@ -12,12 +12,6 @@
   gap: 10px;
 }
 
-:global(.spWrapCatSortLabel.spWrapCatSortLabel) {
-  font-size: 15px;
-  font-weight: 400;
-  color: #4E6488;
-}
-
 :global(.spWrapGroup7.spWrapGroup7) {
   position: relative;
 }
@@ -81,15 +75,10 @@
   :global(.spWrapGroup6.spWrapGroup6) {
     gap: 8px;
   }
-  :global(.spWrapGroup6 .spWrapCatSortLabel) {
-    font-size: 14px;
-    white-space: nowrap;
-  }
 }
 
 @media (max-width: 600px) {
   :global(.spWrapGroup6.spWrapGroup6) { gap: 6px; }
-  :global(.spWrapGroup6 .spWrapCatSortLabel) { font-size: 12px; }
 }
 
 @media (max-width: 515px) {

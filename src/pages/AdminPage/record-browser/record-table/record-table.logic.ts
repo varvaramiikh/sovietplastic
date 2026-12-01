@@ -14,3 +14,11 @@ export interface RecordTableProps {
   formatArticleDate: any;
   rows: any;
 }
+
+export function getTableColumns(section: string, columns: string[], optionalColumns: [string, string][]) {
+  const isFigures = section === 'figures';
+  const extraColumns = isFigures
+    ? optionalColumns.filter(([key]) => columns.includes(key)).map(([key, title]) => ({ key, title }))
+    : [];
+  return { isFigures, extraColumns, canScroll: extraColumns.length > 0 };
+}

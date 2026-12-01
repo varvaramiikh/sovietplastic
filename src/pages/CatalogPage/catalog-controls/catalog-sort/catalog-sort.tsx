@@ -12,7 +12,7 @@ export default function CatalogSort({ model: $v }: CatalogSortProps) {
     <>
       <div className="spWrapGroup6">
         {' '}
-        <span className="spWrapCatSortLabel" id="cat-sort-label">
+        <span className="catalogControlText" id="cat-sort-label">
           Сортировка
         </span>{' '}
         <div className="spWrapGroup7" ref={control} data-sort-control>
@@ -38,7 +38,7 @@ export default function CatalogSort({ model: $v }: CatalogSortProps) {
             aria-labelledby="cat-sort-label"
             onClick={$v?.toggleSort}
           >
-            {$v?.sortLabel}
+            <span className="catalogControlText">{$v?.sortLabel}</span>
             <Icon
               name="catalogIcon1"
               aria-hidden="true"
@@ -59,7 +59,7 @@ export default function CatalogSort({ model: $v }: CatalogSortProps) {
                   <Fragment key={$index}>
                     <li className="spWrapListItem" role="option" aria-selected={so?.selected}>
                       <Button type="button" onClick={so?.pick} className={`siteOpt ${__s(so?.cls)}`}>
-                        {so?.label}
+                        <span className="catalogControlText">{so?.label}</span>
                         {so?.on ? (
                           <>
                             <Icon name="catalogIcon2" aria-hidden="true" className="spWrapIcon2 iconSize14By10" />

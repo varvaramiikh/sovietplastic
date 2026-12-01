@@ -2,19 +2,25 @@
   margin: 28px 0 20px;
 }
 
-@media (forced-colors: none) {
-  :global(.workspaceToolbar select:is(.awToolbarSelect, .awToolbarSelect2)) {
-    appearance: none;
-    padding-right: 32px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231B2A41' stroke-width='1.5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-  }
-}
-
 :global(.workspaceSearch) {
+  position: relative;
   min-width: 240px;
   flex: 1;
+}
+
+:global(.workspaceSearchIcon) {
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+:global(.workspaceToolbar .workspaceSearch input[type='search']) {
+  width: 100%;
+  padding-inline-start: 44px;
 }
 
 :global(.workspaceColumns) {
@@ -24,6 +30,10 @@
 :global(.workspaceColumns summary) {
   list-style: none;
   cursor: pointer;
+  font: inherit;
+  color: #252932;
+  text-transform: none;
+  letter-spacing: inherit;
 }
 
 :global(.workspaceColumns > div) {

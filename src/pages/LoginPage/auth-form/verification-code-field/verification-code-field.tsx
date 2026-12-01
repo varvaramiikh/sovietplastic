@@ -1,11 +1,12 @@
 import TextInput from '@/shared/ui/text-input/text-input.tsx';
 import { type VerificationCodeFieldProps } from './verification-code-field.logic';
+import styles from './verification-code-field.module.css';
 
 export default function VerificationCodeField({ model: $v }: VerificationCodeFieldProps) {
   return (
     <>
       {$v?.codeStep && (
-        <div className="formField">
+        <div className={styles.field}>
           <label className="spFieldLabel5" htmlFor="f-code">
             Код из письма
           </label>

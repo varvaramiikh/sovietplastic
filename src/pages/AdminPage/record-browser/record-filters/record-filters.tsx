@@ -1,4 +1,5 @@
 // @ts-nocheck
+import Icon from '@/shared/ui/icon/icon';
 import { type RecordFiltersProps } from './record-filters.logic';
 import './record-filters.module.css';
 
@@ -19,23 +20,25 @@ export default function RecordFilters({
   return (
     <>
       <div className="workspaceToolbar">
-        <input
-          className="workspaceSearch"
-          type="search"
-          aria-label={section === 'infos' ? 'Поиск материалов' : 'Поиск записей'}
-          placeholder={
-            section === 'users'
-              ? 'Имя или почта'
-              : section === 'infos'
-                ? 'Название, текст или ID материала'
-                : 'Название или ID'
-          }
-          value={q}
-          onChange={(event) => {
-            setQ(event.target.value);
-            setPage(1);
-          }}
-        />
+        <div className="workspaceSearch">
+          <Icon name="catalogIcon3" className="workspaceSearchIcon" />
+          <input
+            type="search"
+            aria-label={section === 'infos' ? 'Поиск материалов' : 'Поиск записей'}
+            placeholder={
+              section === 'users'
+                ? 'Имя или почта'
+                : section === 'infos'
+                  ? 'Название, текст или ID материала'
+                  : 'Название или ID'
+            }
+            value={q}
+            onChange={(event) => {
+              setQ(event.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
         {section === 'figures' && (
           <>
             <select

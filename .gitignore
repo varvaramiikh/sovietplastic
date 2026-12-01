@@ -11,7 +11,8 @@ node_modules/.tmp
 wserver/.env
 wserver/data/
 wserver/uploads/
-.qa-tools/reports/
+.qa-tools/
+/debug.log
 
 !.env.pages
 

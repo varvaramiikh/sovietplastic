@@ -18,8 +18,7 @@ export default function MaterialEditor({ section, tab, db, draft, patch, Field }
           </label>
           {!db.materialPublicationAvailable && (
             <p className="adminHint">
-              Для публикации и создания материалов выполните миграцию 20261123_material_publication.sql под владельцем
-              базы.
+              Подключите базу с поддержкой публикации материалов.
             </p>
           )}
           <Field title="Название *">

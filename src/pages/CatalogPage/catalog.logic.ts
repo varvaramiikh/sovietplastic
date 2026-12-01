@@ -7,8 +7,6 @@ import { loadServerDb, readServerDb } from '@/data/serverDb';
 import { isStaticDemo } from '@/shared/lib/urls';
 import { formatRussianCount } from '@/shared/lib/russian-count';
 
-const filterFields = ['kind', 'tag'];
-
 export default class CatalogLogic extends WishlistLogic {
   constructor(props) {
     super(props);
@@ -73,6 +71,8 @@ export default class CatalogLogic extends WishlistLogic {
   renderVals() {
     var self = this,
       st = this.state;
+    const showCatalogTypes = readServerDb()?.showCatalogTypes !== false;
+    const filterFields = showCatalogTypes ? ['kind', 'tag'] : ['tag'];
     var all = this.spItems();
     var valuesOf = function (it, key) {
       return key === 'tag'
@@ -169,7 +169,7 @@ export default class CatalogLogic extends WishlistLogic {
       res.total = total;
       return res;
     };
-    var kinds = optsFor('kind');
+    var kinds = showCatalogTypes ? optsFor('kind') : [];
     var tagOpts = optsFor('tag');
     var anySel = filterFields.some(function (k) {
       return Object.keys(st.sel[k]).some(function (v) {
@@ -230,7 +230,7 @@ export default class CatalogLogic extends WishlistLogic {
       reset: function () {
         self.setState({ q: '', sel: { kind: {}, tag: {} }, page: 1 });
       },
-      foundText: formatRussianCount(filtered.length, ['статуэтка', 'статуэтки', 'статуэток']),
+      foundText: `Найдено ${formatRussianCount(filtered.length, ['статуэтка', 'статуэтки', 'статуэток'])}`,
       isEmpty: filtered.length === 0,
       plan: this.spPlan(),
       gate: this.spGate(),

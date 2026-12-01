@@ -1,12 +1,13 @@
 import TextInput from '@/shared/ui/text-input/text-input.tsx';
 import { type PasswordFieldsProps } from './password-fields.logic';
+import styles from './password-fields.module.css';
 
 export default function PasswordFields({ model: $v }: PasswordFieldsProps) {
   return (
     <>
       {$v?.showPassword ? (
         <>
-          <div className="formField">
+          <div className={styles.field}>
             <label className="spFieldLabel3" htmlFor="f-pass">
               Пароль
             </label>
@@ -24,7 +25,7 @@ export default function PasswordFields({ model: $v }: PasswordFieldsProps) {
       ) : null}
       {$v?.confirmPassword ? (
         <>
-          <div className="formField">
+          <div className={styles.field}>
             <label className="spFieldLabel4" htmlFor="f-pass2">
               Повторите пароль
             </label>

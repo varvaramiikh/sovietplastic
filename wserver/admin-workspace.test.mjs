@@ -1,19 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { randomBytes, scryptSync } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
 import { Readable } from 'node:stream';
 import pg from 'pg';
 
 test(
-  'Migrated admin: banners, bans, read-only notes and streamed material files in temporary tables',
+  'Admin: banners, bans, read-only notes and streamed material files in temporary tables',
   { skip: !process.env.DB_HOST },
   async () => {
-    const directory = mkdtempSync(join(tmpdir(), 'karbolit-admin-files-'));
     process.env.NODE_ENV = 'test';
-    process.env.UPLOADS_DIR = directory;
     const client = new pg.Client({
       host: process.env.DB_HOST,
       port: Number(process.env.DB_PORT || 5432),
@@ -24,19 +20,33 @@ test(
     await client.connect();
     let server;
     try {
-      for (const table of ['users', 'kind', 'author', 'tag', 'figure', 'info', 'photo', 'user_note', 'figure_tag'])
+      const tables = [
+        'users', 'kind', 'author', 'tag', 'figure', 'info', 'photo', 'user_note', 'figure_tag',
+        'banner', 'material_asset', 'material_asset_chunk', 'user_avatar', 'user_collection_flag', 'catalog_settings',
+      ];
+      for (const table of tables)
         await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING ALL)`);
       const schema = (await client.query('SELECT nspname FROM pg_namespace WHERE oid=pg_my_temp_schema()')).rows[0]
         .nspname;
       const rewrite = (sql) =>
         sql.replaceAll('public.', schema + '.').replaceAll("table_schema='public'", `table_schema='${schema}'`);
-      const migration = readFileSync(
-        new URL('../database/migrations/20261123_admin_workspace.sql', import.meta.url),
-        'utf8',
-      ).replace(/^GRANT .*;\r?$/gm, '');
-      await client.query(rewrite(migration));
-      await client.query(rewrite(readFileSync(new URL('../database/migrations/20261123_material_publication.sql', import.meta.url), 'utf8')));
-      await client.query(rewrite(readFileSync(new URL('../database/migrations/20261129_account_fields_and_optional_figure_type.sql', import.meta.url), 'utf8')));
+      const foreignKeys = await client.query(
+        `SELECT format('%I', source.relname) AS "tableName", format('%I', c.conname) AS name,
+                pg_get_constraintdef(c.oid) AS definition
+         FROM pg_constraint c
+         JOIN pg_class source ON source.oid = c.conrelid
+         JOIN pg_class target ON target.oid = c.confrelid
+         WHERE c.contype = 'f'
+           AND c.connamespace = 'public'::regnamespace
+           AND source.relname = ANY($1)
+           AND target.relname = ANY($1)`,
+        [tables],
+      );
+      for (const { tableName, name, definition } of foreignKeys.rows) {
+        const temporaryDefinition = definition.replace(/REFERENCES (?:public\.)?/, `REFERENCES ${schema}.`);
+        await client.query(`ALTER TABLE ${schema}.${tableName} ADD CONSTRAINT ${name} ${temporaryDefinition}`);
+      }
+      await client.query(`INSERT INTO ${schema}.catalog_settings (singleton) VALUES (true)`);
       const temporaryPool = {
         query: (sql, values) =>
           client.query(
@@ -78,19 +88,9 @@ test(
       Object.assign(module.dataStore, createDataStore(temporaryPool));
       const files = createMaterialFiles(temporaryPool);
       Object.assign(module.materialFiles, files);
-      const user = (row) =>
-        row && {
-          id: row.id,
-          email: row.email,
-          name: row.name,
-          password: row.password,
-          isAdmin: row.is_admin,
-          isBlocked: row.is_blocked,
-        };
-      module.userStore.findById = async (id) =>
-        user((await query('SELECT * FROM public.users WHERE id=$1', [id])).rows[0]);
-      module.userStore.findByEmail = async (email) =>
-        user((await query('SELECT * FROM public.users WHERE lower(email)=$1', [email])).rows[0]);
+      Object.assign(module.userStore.pool, temporaryPool);
+      const { createCollectionStore } = await import('./collection-store.mjs');
+      Object.assign(module.collectionStore, createCollectionStore(temporaryPool));
       await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
       const base = `http://127.0.0.1:${server.address().port}`;
       const call = async (path, body, cookie, method) => {
@@ -114,6 +114,24 @@ test(
         ordinary = await sign(2);
       assert.equal(admin.status, 200);
       assert.equal(ordinary.status, 200);
+      const avatar = readFileSync(new URL('./fixtures/profile-avatar.jpg', import.meta.url));
+      await query('INSERT INTO public.user_avatar (user_id,version,image) VALUES (1,$1,$2)', [randomUUID(), avatar]);
+      await query('UPDATE public.users SET collection_initialized=true WHERE id=1');
+      await query('INSERT INTO public.user_collection_flag (user_id,figure_id,want,have) VALUES (1,1,true,false)');
+      assert.deepEqual((await call('/api/auth/avatar', undefined, admin.cookie)).data, avatar);
+      assert.equal((await call('/api/auth/avatar', undefined, ordinary.cookie)).status, 404);
+      const entries = (await call('/api/account/collection', undefined, admin.cookie)).data.collection.entries;
+      assert.equal(entries[1].want, true);
+      assert.equal(entries[1].have, false);
+      const flags = { ownerId: 1, figureId: 1 };
+      assert.equal((await call('/api/account/collection', { ...flags, have: true }, admin.cookie)).data.collection.entries[1].have, true);
+      const cleared = await call('/api/account/collection', { ...flags, want: false, have: false }, admin.cookie);
+      assert.deepEqual(cleared.data.collection.entries, {});
+      assert.equal(cleared.data.collection.canImportLegacy, false);
+      assert.equal((await call('/api/auth/profile', { name: 'Fixture user 1', avatar: '' }, admin.cookie)).status, 200);
+      assert.equal((await call('/api/auth/avatar', undefined, admin.cookie)).status, 404);
+      assert.equal((await call('/api/auth/profile', { name: 'Fixture user 1', avatar: 'data:image/jpeg;base64,' + avatar.toString('base64') }, admin.cookie)).status, 200);
+      assert.deepEqual((await call('/api/auth/avatar', undefined, admin.cookie)).data, avatar);
       let db = (await call('/api/admin/data', undefined, admin.cookie)).data.db;
       assert.equal(db.migrationRequired, false);
       assert.equal(db.materialPublicationAvailable, true);
@@ -210,7 +228,7 @@ test(
         (error) => error.status === 413,
       );
       delete process.env.MAX_MATERIAL_FILE_MB;
-      assert.equal(readdirSync(directory).filter((name) => name.endsWith('.upload')).length, 0);
+      assert.ok(Number((await query('SELECT count(*) FROM public.material_asset_chunk WHERE asset_id=$1', [asset.id])).rows[0].count) >= 5);
       assert.equal(
         (await call('/api/admin/material-files/' + asset.id, undefined, admin.cookie, 'DELETE')).status,
         200,
@@ -220,11 +238,10 @@ test(
       saved = await call('/api/admin/data', { db }, admin.cookie);
       assert.equal(saved.status, 200, saved.data.message);
       assert.equal(saved.data.db.materialFiles.length, 0);
-      assert.equal(readdirSync(directory).length, 0, 'Deleting a material cleans its attachment files');
+      assert.equal((await query('SELECT count(*) FROM public.material_asset_chunk')).rows[0].count, '0');
     } finally {
       if (server?.listening) await new Promise((resolve) => server.close(resolve));
       await client.end();
-      rmSync(directory, { recursive: true, force: true });
     }
   },
 );

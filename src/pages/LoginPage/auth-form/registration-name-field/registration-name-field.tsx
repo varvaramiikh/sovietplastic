@@ -1,12 +1,13 @@
 import TextInput from '@/shared/ui/text-input/text-input.tsx';
 import { type RegistrationNameFieldProps } from './registration-name-field.logic';
+import styles from './registration-name-field.module.css';
 
 export default function RegistrationNameField({ model: $v }: RegistrationNameFieldProps) {
   return (
     <>
       {$v?.isReg ? (
         <>
-          <div className="formField">
+          <div className={styles.field}>
             <label className="spFieldLabel" htmlFor="f-name">
               Имя
             </label>

@@ -15,17 +15,4 @@
   align-items: center;
   min-height: 44px;
   margin: 0;
-  font-size: 16px;
-}
-
-:global(.spWrapEmphasis.spWrapEmphasis) {
-  font-weight: 500;
-}
-
-@media (max-width: 1024px) {
-  :global(.spWrapGroup5 .spWrapText) { font-size: 14px; }
-}
-
-@media (max-width: 600px) {
-  :global(.spWrapGroup5 .spWrapText) { font-size: 13px; }
 }

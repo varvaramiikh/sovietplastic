@@ -1,7 +1,13 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import type Logic from '../../catalog.logic';
+import type Logic from '../../../catalog.logic';
 
 export type FilterOptions = ReturnType<Logic['renderVals']>['tagOpts'];
+
+export interface FilterOptionGroupProps {
+  label: string;
+  className?: string;
+  options: FilterOptions;
+}
 
 interface TagPreview {
   count: number;
@@ -48,6 +54,7 @@ function measurePreview(list: HTMLDivElement, button?: HTMLElement): TagPreview 
 
 export function useFilterOptions(options: FilterOptions) {
   const listId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const toggleRowRef = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<TagPreview | null>(null);
@@ -64,9 +71,14 @@ export function useFilterOptions(options: FilterOptions) {
     const update = () => {
       const next = measurePreview(list, button);
       setPreview((previous) =>
-        previous?.count === next?.count && previous?.height === next?.height &&
-        previous?.fadeWidth === next?.fadeWidth && previous?.buttonLeft === next?.buttonLeft &&
-        previous?.buttonTop === next?.buttonTop && previous?.bottomPadding === next?.bottomPadding ? previous : next,
+        previous?.count === next?.count &&
+        previous?.height === next?.height &&
+        previous?.fadeWidth === next?.fadeWidth &&
+        previous?.buttonLeft === next?.buttonLeft &&
+        previous?.buttonTop === next?.buttonTop &&
+        previous?.bottomPadding === next?.bottomPadding
+          ? previous
+          : next,
       );
     };
 
@@ -78,5 +90,21 @@ export function useFilterOptions(options: FilterOptions) {
     return () => observer.disconnect();
   }, [options, hasPreview, isOpen]);
 
-  return { listId, listRef, toggleRowRef, preview, isOpen, selectedCount, toggle };
+  useLayoutEffect(() => {
+    const properties = rootRef.current?.style;
+    if (!properties) return;
+    const dimensions = {
+      '--filter-preview-height': preview?.height,
+      '--filter-preview-extra-height': preview?.bottomPadding,
+      '--filter-preview-fade-width': preview?.fadeWidth,
+      '--filter-preview-button-left': preview?.buttonLeft,
+      '--filter-preview-button-top': preview?.buttonTop,
+    };
+    for (const [name, value] of Object.entries(dimensions)) {
+      if (value === undefined) properties.removeProperty(name);
+      else properties.setProperty(name, `${value}px`);
+    }
+  }, [preview]);
+
+  return { rootRef, listId, listRef, toggleRowRef, preview, isOpen, selectedCount, toggle };
 }

@@ -6,11 +6,10 @@
 
 | Файл | Назначение |
 | --- | --- |
-| Ветка `deployment-ready` | Исходники сайта и API, шаблон настроек и это руководство |
-| `carbol-release.backup` | Архив PostgreSQL 18.7 в формате Custom, со схемой и данными |
-| `carbol-release-files.zip` | Содержимое `wserver/uploads/` и `wserver/data/collections/` для восстановления вложений, аватаров и отметок |
+| `karbolit-release-code.zip` | Исходники сайта и API, шаблон настроек и это руководство |
+| `carbol-release-latest.backup` | Свежий архив рабочей PostgreSQL 18 в формате Custom со вложениями и отметками коллекций. Используйте его для нового развёртывания |
 
-Архивы базы и файлов содержат данные сайта. Храните их в закрытом каталоге вне корня Nginx. Пароль роли PostgreSQL создаётся на сервере. Пароль приложения для SMTP и доступ администратора сайта передаются по защищённому каналу отдельно. Для подключения счётчика `114800270` доступ к аккаунту Яндекса не требуется.
+Архив базы содержит данные сайта. Храните его в закрытом каталоге вне корня Nginx. Пароль роли PostgreSQL создаётся на сервере. Пароль приложения для SMTP и доступ администратора сайта передаются по защищённому каналу отдельно. Для подключения счётчика `114800270` доступ к аккаунту Яндекса не требуется.
 
 ## 2. Восстановить базу и файлы
 
@@ -20,10 +19,10 @@
    ```bash
    sudo -u postgres createdb carbol
    sudo -u postgres pg_restore --dbname=carbol --no-owner --no-acl \
-     --single-transaction --exit-on-error < carbol-release.backup
+     --single-transaction --exit-on-error < carbol-release-latest.backup
    ```
 
-3. Проверьте таблицы `figure`, `photo`, `info`, `users`, `banner` и `material_asset`. В исходной базе уже проверили наличие `info.visible` и `users.is_blocked`, необязательность `figure.kind_id` и удаление старых полей логина и валюты. Сверьте эти признаки после восстановления. Скрипт импорта из Microsoft SQL Server для этого архива не нужен.
+3. Проверьте таблицы `figure`, `photo`, `info`, `users`, `banner`, `material_asset`, `material_asset_chunk`, `user_avatar`, `user_collection_flag` и `catalog_settings`. Их структура и данные уже входят в архив. Проверьте, что `info.visible` и `users.is_blocked` существуют, а `figure.kind_id` допускает NULL.
 4. Создайте роль приложения, например `karbolit_app`, с `LOGIN` и отдельным паролем. В `psql` команда `\password karbolit_app` запрашивает пароль интерактивно. Выдайте права в базе `carbol`.
 
    ```sql
@@ -33,12 +32,11 @@
    GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO karbolit_app;
    ```
 
-5. Распакуйте `carbol-release-files.zip` в закрытый каталог. Перенесите содержимое `wserver/uploads/` в `/var/lib/karbolit/uploads/`, а содержимое `wserver/data/collections/` в `/var/lib/karbolit/collections/`. Дайте пользователю API право чтения и записи. Сохраняйте вложенную структуру папок и идентификаторы записей в базе.
-6. Проверьте, какие администраторы и тестовые аккаунты пришли из исходной базы, согласуйте учётные записи для публикации.
+5. Проверьте, какие администраторы и тестовые аккаунты пришли из исходной базы, согласуйте учётные записи для публикации.
 
 ## 3. Собрать сайт и запустить API
 
-Клонируйте репозиторий с веткой `deployment-ready`, например в `/srv/karbolit/app`. Из корня проекта выполните `npm ci` и `npm run build`. Разместите содержимое `dist/` в `/var/www/karbolit`. Сборка `npm run build:pages` предназначена для демонстрации на GitHub Pages.
+Распакуйте `karbolit-release-code.zip`, например в `/srv/karbolit/app`. Из корня проекта выполните `npm ci` и `npm run build`. Разместите содержимое `dist/` в `/var/www/karbolit`. Сборка `npm run build:pages` предназначена для демонстрации на GitHub Pages.
 
 Возьмите `wserver/.env.example` за основу закрытого `/etc/karbolit/production.env`. Файл должен читаться пользователем API. Заполните значения `DB_PASSWORD` и `SMTP_PASS` реальными паролями.
 
@@ -60,8 +58,6 @@ SMTP_USER=your-mailbox@yandex.ru
 SMTP_FROM=your-mailbox@yandex.ru
 SMTP_PASS=
 
-UPLOADS_DIR=/var/lib/karbolit/uploads
-COLLECTIONS_DIR=/var/lib/karbolit/collections
 MAX_MATERIAL_FILE_MB=100
 ```
 
@@ -109,6 +105,11 @@ location ~ ^/api/admin/materials/[0-9]+/files$ {
     proxy_pass http://127.0.0.1:3001;
 }
 
+location = /api/admin/data {
+    client_max_body_size 30m;
+    proxy_pass http://127.0.0.1:3001;
+}
+
 location /api/ {
     proxy_pass http://127.0.0.1:3001;
 }
@@ -128,4 +129,4 @@ location / {
 - Проверьте регистрацию и восстановление пароля с реальной почтой, сохранение аватара и отметки, вход обычным пользователем и администратором, загрузку вложения. Проверьте, что обычному пользователю недоступны данные админки.
 - В Метрике проверьте тестовый визит и запись Вебвизора на итоговом домене. Счётчик работает в обычной production-сборке на публичных страницах.
 - Проверьте запуск Nginx, PostgreSQL и API после перезагрузки. Настройте внешние проверки главной страницы и `/api/catalog`, а также уведомление о заполнении диска.
-- Настройте регулярную копию PostgreSQL и обеих папок `/var/lib/karbolit/` во внешнее закрытое хранилище. Проверьте восстановление комплекта в отдельной базе и окружении. Перед переключением сайта согласуйте короткое окно без записей, если после снятия копии кто-то продолжил менять рабочие данные.
+- Настройте регулярную копию PostgreSQL во внешнее закрытое хранилище. Проверьте восстановление в отдельной базе и окружении. Перед переключением сайта согласуйте короткое окно без записей, если после снятия копии кто-то продолжил менять рабочие данные.

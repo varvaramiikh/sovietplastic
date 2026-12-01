@@ -3,8 +3,8 @@ import Icon from '@/shared/ui/icon/icon';
 import { paginationItems, type PaginationProps } from './pagination.logic';
 import './pagination.module.css';
 
-export default function Pagination({ page, pageCount, onPageChange, label }: PaginationProps) {
-  if (pageCount <= 1) return null;
+export default function Pagination({ page, pageCount, onPageChange, label, showSinglePage = false }: PaginationProps) {
+  if (pageCount <= 1 && !showSinglePage) return null;
 
   return (
     <nav aria-label={label} className="sitePagination spPaginationLayout">

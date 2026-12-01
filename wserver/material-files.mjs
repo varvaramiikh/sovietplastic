@@ -1,28 +1,43 @@
 import { validateImage } from './image-validation.mjs';
 import { createWriteStream, createReadStream } from 'node:fs';
-import { mkdir, rename, unlink, stat } from 'node:fs/promises';
+import { mkdtemp, unlink, rmdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { pipeline } from 'node:stream/promises';
-import { Transform } from 'node:stream';
+import { Readable, Transform } from 'node:stream';
 import { randomUUID } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-export const uploadsDirectory = process.env.UPLOADS_DIR || fileURLToPath(new URL('./uploads/', import.meta.url));
+const chunkSize = 1024 * 1024;
 const fail = (status, message) => {
   throw Object.assign(new Error(message), { status });
 };
 const validId = (value) => {
   if (!Number.isSafeInteger(value) || value < 1) fail(400, 'Некорректный идентификатор.');
 };
-function filePath(key) {
-  if (!/^[a-f0-9-]{36}\.bin$/.test(key)) fail(500, 'Некорректное имя файла хранилища.');
-  return join(uploadsDirectory, key);
+export async function storeMaterialChunks(client, assetId, file) {
+  let chunkNumber = 0;
+  let size = 0;
+  for await (const chunk of createReadStream(file, { highWaterMark: chunkSize })) {
+    await client.query(
+      'INSERT INTO public.material_asset_chunk (asset_id,chunk_number,content) VALUES ($1,$2,$3)',
+      [assetId, chunkNumber++, chunk],
+    );
+    size += chunk.length;
+  }
+  return size;
 }
-export async function removeStoredFile(key) {
-  try {
-    await unlink(filePath(key));
-  } catch (e) {
-    if (e.code !== 'ENOENT') console.error('Unable to remove material file:', e.code || 'storage error');
+
+async function* readMaterialChunks(client, assetId) {
+  let offset = 0;
+  for (;;) {
+    const { rows } = await client.query(
+      `SELECT chunk_number,content FROM public.material_asset_chunk
+       WHERE asset_id=$1 AND chunk_number >= $2 ORDER BY chunk_number LIMIT 8`,
+      [assetId, offset],
+    );
+    if (!rows.length) return;
+    for (const row of rows) yield row.content;
+    offset = rows.at(-1).chunk_number + 1;
   }
 }
 function mimeOf(bytes) {
@@ -52,10 +67,8 @@ export function createMaterialFiles(pool) {
         .pop()
         .replace(/[\r\n\x00-\x1f]/g, '')
         .slice(0, 240) || 'Файл';
-    await mkdir(uploadsDirectory, { recursive: true });
-    const key = randomUUID() + '.bin',
-      target = filePath(key),
-      temporary = target + '.upload';
+    const staging = await mkdtemp(join(tmpdir(), 'karbolit-upload-'));
+    const temporary = join(staging, 'incoming');
     let size = 0,
       header = Buffer.alloc(0);
     const measure = new Transform({
@@ -72,61 +85,73 @@ export function createMaterialFiles(pool) {
       if (!size) fail(400, 'Пустой файл.');
       const mime = mimeOf(header);
       if (mime.startsWith('image/')) await validateImage(temporary, mime);
-      const user = (await pool.query('SELECT is_admin,is_blocked FROM public.users WHERE id=$1', [actor.id])).rows[0];
-      if (!user?.is_admin || user.is_blocked) fail(403, 'Требуются права активного администратора.');
-      await rename(temporary, target);
-      const row = (
-        await pool.query(
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const user = (await client.query('SELECT is_admin,is_blocked FROM public.users WHERE id=$1', [actor.id])).rows[0];
+        if (!user?.is_admin || user.is_blocked) fail(403, 'Требуются права активного администратора.');
+        const { rows: [row] } = await client.query(
           'INSERT INTO public.material_asset (info_id,file_name,storage_key,mime,size_bytes,created_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id',
-          [infoId, fileName, key, mime, size, String(actor.id)],
-        )
-      ).rows[0];
-      return { id: Number(row.id), infoId, fileName, mime, sizeBytes: size, url: `/api/material-files/${row.id}` };
-    } catch (e) {
-      for (const path of [temporary, target]) {
-        try {
-          await unlink(path);
-        } catch {}
+          [infoId, fileName, randomUUID() + '.bin', mime, size, String(actor.id)],
+        );
+        if (await storeMaterialChunks(client, row.id, temporary) !== size)
+          fail(500, 'Не удалось полностью сохранить файл.');
+        await client.query('COMMIT');
+        return { id: Number(row.id), infoId, fileName, mime, sizeBytes: size, url: `/api/material-files/${row.id}` };
+      } catch (e) {
+        await client.query('ROLLBACK');
+        if (e.code === '23503') fail(409, 'Материал был удалён во время загрузки.');
+        throw e;
+      } finally {
+        client.release();
       }
-      if (e.code === '23503') fail(409, 'Материал был удалён во время загрузки.');
-      throw e;
+    } finally {
+      try {
+        await unlink(temporary).catch(e => { if (e.code !== 'ENOENT') throw e; });
+        await rmdir(staging);
+      } catch (e) {
+        console.error('Unable to clean temporary upload:', e.code || 'storage error');
+      }
     }
   }
   async function remove(assetId) {
     validId(assetId);
     await requireSchema();
-    const row = (await pool.query('DELETE FROM public.material_asset WHERE id=$1 RETURNING storage_key', [assetId]))
-      .rows[0];
-    if (!row) fail(404, 'Файл не найден.');
-    await removeStoredFile(row.storage_key);
+    const { rowCount } = await pool.query('DELETE FROM public.material_asset WHERE id=$1', [assetId]);
+    if (!rowCount) fail(404, 'Файл не найден.');
   }
   async function serve(assetId, response, admin = false) {
     validId(assetId);
     await requireSchema();
-    const publication = (await pool.query("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='info' AND column_name='visible') AS ready")).rows[0].ready;
-    const row = (
-      await pool.query('SELECT a.* FROM public.material_asset a JOIN public.info i ON i.id=a.info_id WHERE a.id=$1' + (publication && !admin ? ' AND i.visible' : ''), [
-        assetId,
-      ])
-    ).rows[0];
-    if (!row) fail(404, 'Файл не найден.');
-    const path = filePath(row.storage_key);
-    let information;
+    const client = await pool.connect();
     try {
-      information = await stat(path);
+      await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const publication = (await client.query("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='info' AND column_name='visible') AS ready")).rows[0].ready;
+      const { rows: [row] } = await client.query(
+        `SELECT a.file_name,a.mime,a.size_bytes,
+          EXISTS (SELECT 1 FROM public.material_asset_chunk c WHERE c.asset_id=a.id) AS has_content
+         FROM public.material_asset a JOIN public.info i ON i.id=a.info_id WHERE a.id=$1` +
+          (publication && !admin ? ' AND i.visible' : ''),
+        [assetId],
+      );
+      if (!row) fail(404, 'Файл не найден.');
+      if (!row.has_content) fail(404, 'Вложение ещё не перенесено в базу данных.');
+      const attachment = row.mime === 'application/pdf';
+      response.writeHead(200, {
+        'Content-Type': row.mime,
+        'Content-Length': row.size_bytes,
+        'Content-Disposition': `${attachment ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(row.file_name).replace(/'/g, '%27')}`,
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': 'private, no-store',
+      });
+      await pipeline(Readable.from(readMaterialChunks(client, assetId)), response);
+      await client.query('COMMIT');
     } catch (e) {
-      if (e.code === 'ENOENT') fail(404, 'Файл отсутствует в хранилище.');
+      await client.query('ROLLBACK');
       throw e;
+    } finally {
+      client.release();
     }
-    const attachment = row.mime === 'application/pdf';
-    response.writeHead(200, {
-      'Content-Type': row.mime,
-      'Content-Length': information.size,
-      'Content-Disposition': `${attachment ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(row.file_name).replace(/'/g, '%27')}`,
-      'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': 'private, no-store',
-    });
-    await pipeline(createReadStream(path), response);
   }
   return { upload, remove, serve };
 }

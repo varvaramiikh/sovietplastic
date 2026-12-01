@@ -1,7 +1,6 @@
 import { validateImage } from './image-validation.mjs';
 import { calendarDate } from '../shared/calendar-date.mjs';
 import { createHash } from 'node:crypto';
-import { removeStoredFile } from './material-files.mjs';
 
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
 const snake = key => key === 'length' ? 'lenght' : key.replace(/[A-Z]/g, c => '_' + c.toLowerCase());
@@ -142,9 +141,8 @@ export function createDataStore(pool) {
       if (!incoming.users.some(u => u.id === actor.id && u.isAdmin === true && !u.isBlocked)) fail(400, 'Нельзя заблокировать свой аккаунт или снять с себя права администратора.');
       if (incoming.users.length !== current.users.length || incoming.users.some(u => !current.users.some(old => old.id === u.id))) fail(403, 'Администратор не может создавать или удалять пользователей.');
       if (!same(incoming.userNotes, current.userNotes)) fail(403, 'Заметки пользователей доступны администратору только для просмотра.');
-      if (current.migrationRequired && (incoming.banners.length || incoming.users.some(u => u.isBlocked !== current.users.find(old => old.id === u.id)?.isBlocked))) fail(503, 'Сначала примените обновление базы данных для баннеров и блокировок.');
-      if (!current.materialPublicationAvailable && incoming.infos.some(row => !current.infos.some(old => old.id === row.id && old.visible === row.visible))) fail(503, 'Сначала примените миграцию публикации материалов.');
-      const removedFileKeys = !current.migrationRequired ? (await client.query('SELECT storage_key FROM public.material_asset WHERE NOT (info_id=ANY($1::int[]))', [incoming.infos.map(info => info.id)])).rows.map(row => row.storage_key) : [];
+      if (current.migrationRequired && (incoming.banners.length || incoming.users.some(u => u.isBlocked !== current.users.find(old => old.id === u.id)?.isBlocked))) fail(503, 'Подключите базу с поддержкой баннеров и блокировки пользователей.');
+      if (!current.materialPublicationAvailable && incoming.infos.some(row => !current.infos.some(old => old.id === row.id && old.visible === row.visible))) fail(503, 'Подключите базу с поддержкой публикации материалов.');
       for (const u of incoming.users) {
         const old = current.users.find(p => p.id === u.id);
         if (u.newPassword || ['email', 'name'].some(key => !same(u[key], old[key]))) fail(403, 'Можно менять только доступ к админке и блокировку пользователя.');
@@ -235,13 +233,12 @@ export function createDataStore(pool) {
       }
       const saved = await read(client, true);
       await client.query('COMMIT');
-      for (const key of removedFileKeys) await removeStoredFile(key);
       return saved;
     } catch (e) {
       await client.query('ROLLBACK');
       if (e.code === '23503') fail(400, 'Запись связана с другими данными. Проверьте выбранные связи.');
       if (e.code === '23505') fail(409, 'Такая запись уже существует. Обновите страницу.');
-      if (e.code === '23502' && e.column === 'kind_id') fail(503, 'Примените миграцию базы для сохранения статуэток без типа.');
+      if (e.code === '23502' && e.column === 'kind_id') fail(503, 'Подключите базу, в которой тип статуэтки необязателен.');
       if (e.code === '23502' || e.code === '22007' || e.code === '22001') fail(400, 'Проверьте обязательные поля и даты.');
       throw e;
     } finally { client.release(); }
@@ -258,5 +255,32 @@ export function createDataStore(pool) {
     if (!typeName) fail(415, 'Формат изображения не поддерживается.');
     return { bytes, type: typeName };
   }
-  return { snapshot, save, image };
+  async function readCatalogTypesVisibility() {
+    try {
+      const { rows } = await pool.query(
+        'SELECT show_catalog_types FROM public.catalog_settings WHERE singleton = true',
+      );
+      return rows[0]?.show_catalog_types !== false;
+    } catch (error) {
+      if (error.code === '42P01') return true;
+      throw error;
+    }
+  }
+
+  async function saveCatalogTypesVisibility(showCatalogTypes) {
+    try {
+      await pool.query(
+        `INSERT INTO public.catalog_settings (singleton, show_catalog_types)
+         VALUES (true, $1)
+         ON CONFLICT (singleton) DO UPDATE SET show_catalog_types = EXCLUDED.show_catalog_types`,
+        [showCatalogTypes],
+      );
+    } catch (error) {
+      if (error.code === '42P01')
+        fail(503, 'Подключите базу с настройками видимости фильтров каталога.');
+      throw error;
+    }
+  }
+
+  return { snapshot, save, image, readCatalogTypesVisibility, saveCatalogTypesVisibility };
 }

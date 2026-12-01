@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { isIP } from 'node:net';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import nodemailer from 'nodemailer';
-import { avatarBytes, validateAvatar } from './profile-avatar.mjs';
+import { validateAvatar } from './profile-avatar.mjs';
 import { createUserStore } from './user-store.mjs';
 import { createCollectionStore } from './collection-store.mjs';
 import { createDataStore } from './data-store.mjs';
@@ -17,6 +17,10 @@ const hash = password => { const salt = randomBytes(16).toString('hex'); return 
 const verify = (password, stored) => { if (typeof stored !== 'string' || !/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(stored)) return false; const [salt, key] = stored.split(':'); return timingSafeEqual(scryptSync(password, salt, 64), Buffer.from(key, 'hex')); };
 const publicUser = ({ id, name, email, isAdmin, avatar }) => ({ id, name, email, isAdmin: !!isAdmin, avatar: avatar || '' });
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
+async function withCatalogSettings(snapshot) {
+  const [db, showCatalogTypes] = await Promise.all([snapshot, dataStore.readCatalogTypesVisibility()]);
+  return { db: { ...db, showCatalogTypes } };
+}
 const sessions = new Map(), codes = new Map(), grants = new Map(), limits = new Map();
 const trustLocalProxy = process.env.TRUST_LOCAL_PROXY === 'true';
 function clientIp(req) {
@@ -89,9 +93,28 @@ export const server = createServer(async (req, res) => {
       } else if (req.method === 'GET') { await materialFiles.serve(Number(fileRoute[2]), res, !!(await sessionUser(req))?.isAdmin); return; }
       fail(405, 'Метод не поддерживается.');
     }
+    if (path === '/api/admin/catalog-settings') {
+      const user = await sessionUser(req);
+      if (!user) fail(401, 'Войдите в аккаунт.');
+      if (!user.isAdmin) fail(403, 'Требуются права администратора.');
+      if (req.method !== 'POST') fail(405, 'Метод не поддерживается.');
+      if (!dataStore) fail(503, 'Для настройки каталога подключите PostgreSQL.');
+      const chunks = [];
+      let size = 0;
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > 1024) fail(413, 'Слишком большой запрос.');
+        chunks.push(chunk);
+      }
+      let body;
+      try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { fail(400, 'Некорректные данные.'); }
+      if (typeof body?.showCatalogTypes !== 'boolean') fail(400, 'Укажите, нужно ли показывать фильтр «Типы».');
+      await dataStore.saveCatalogTypesVisibility(body.showCatalogTypes);
+      return reply(200, { showCatalogTypes: body.showCatalogTypes });
+    }
     if (path === '/api/catalog' || path === '/api/admin/data' || /^\/api\/(photos\/\d+|figures\/\d+\/image|banners\/\d+\/image)$/.test(path || '')) {
       if (!dataStore) fail(503, 'Для данных сайта настройте PostgreSQL в wserver/.env.');
-      if (path === '/api/catalog' && req.method === 'GET') return reply(200, { db: await dataStore.snapshot(false) });
+      if (path === '/api/catalog' && req.method === 'GET') return reply(200, await withCatalogSettings(dataStore.snapshot(false)));
       let adminRaw;
       if (path === '/api/admin/data' && req.method === 'POST') {
         const chunks = []; let size = 0;
@@ -102,10 +125,11 @@ export const server = createServer(async (req, res) => {
       if (path === '/api/admin/data') {
         if (!user) fail(401, 'Войдите в аккаунт.');
         if (!user.isAdmin) fail(403, 'Требуются права администратора.');
-        if (req.method === 'GET') return reply(200, { db: await dataStore.snapshot(true) });
+        if (req.method === 'GET') return reply(200, await withCatalogSettings(dataStore.snapshot(true)));
         if (req.method === 'POST') {
           let body; try { body = JSON.parse(adminRaw.toString('utf8')); } catch { fail(400, 'Некорректные данные.'); }
-          return reply(200, { db: await dataStore.save(body?.db, user) });
+          const db = await dataStore.save(body?.db, user);
+          return reply(200, await withCatalogSettings(db));
         }
       } else if (req.method === 'GET' && path !== '/api/catalog') {
         const isPhoto = path.startsWith('/api/photos/'), isBanner = path.startsWith('/api/banners/');
@@ -120,7 +144,8 @@ export const server = createServer(async (req, res) => {
       const user = await sessionUser(req);
       if (!user) fail(401, 'Войдите в аккаунт.');
       let bytes;
-      try { bytes = await avatarBytes(user.id); } catch (e) { if (e.code === 'ENOENT') fail(404, 'Аватар не найден.'); throw e; }
+      try { bytes = await userStore.avatarBytes(user.id); } catch (e) { if (e.code === 'ENOENT') fail(404, 'Аватар не найден.'); throw e; }
+      if (!bytes) fail(404, 'Аватар не найден.');
       res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': bytes.length, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
       return res.end(bytes);
     }
@@ -163,6 +188,10 @@ export const server = createServer(async (req, res) => {
       return reply(200, { user: publicUser(user) });
     }
     if(req.method !== 'POST') fail(404, 'Адрес не найден.');
+    if (![
+      '/api/auth/logout', '/api/auth/login', '/api/auth/register', '/api/auth/register/start',
+      '/api/auth/register/verify', '/api/auth/forgot', '/api/auth/reset', '/api/auth/reset/verify',
+    ].includes(path)) fail(404, 'Адрес не найден.');
     checkAuthRate(clientIp(req));
     let raw = ''; for await (const chunk of req) { raw += chunk; if(Buffer.byteLength(raw) > 16384) fail(413, 'Слишком большой запрос.'); }
     let body; try { body = JSON.parse(raw || '{}'); } catch { fail(400, 'Некорректные данные.'); }
@@ -223,7 +252,6 @@ export const server = createServer(async (req, res) => {
       for(const [token, session] of sessions) if(session.userId === user.id) sessions.delete(token);
       return reply(200, { message: 'Пароль изменён. Войдите с новым паролем.' });
     }
-    if(!['/api/auth/register', '/api/auth/login'].includes(path)) fail(404, 'Адрес не найден.');
     if(password.length < 8 || password.length > 128) fail(400, 'Пароль должен содержать от 8 до 128 символов.');
     if(path.endsWith('/register')) {
       const name = String(body.name || '').trim();
@@ -246,7 +274,7 @@ if(process.env.NODE_ENV !== 'test') {
     await userStore.check();
     server.listen(Number(process.env.AUTH_PORT || 3001), '127.0.0.1', () => console.log(`Auth API: http://127.0.0.1:${process.env.AUTH_PORT || 3001} (${userStore.kind})`));
   } catch (e) {
-    console.error('Не удалось подключить хранилище пользователей:', e.code || 'connection error');
+    console.error('Не удалось подключить хранилище пользователей:', e.code === 'STORAGE_MIGRATION_REQUIRED' ? e.message : e.code || 'connection error');
     await userStore.close(); process.exitCode = 1;
   }
 }

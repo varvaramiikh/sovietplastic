@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { type RecordTableProps } from './record-table.logic';
-import './record-table.module.css';
+import { getTableColumns, type RecordTableProps } from './record-table.logic';
+import styles from './record-table.module.css';
 
 export default function RecordTable({
   section,
@@ -18,10 +18,28 @@ export default function RecordTable({
   formatArticleDate,
   rows,
 }: RecordTableProps) {
+  const { isFigures, extraColumns, canScroll } = getTableColumns(section, columns, optionalColumns);
   return (
     <>
-      <div className="workspaceTableWrap">
-        <table className="workspaceTable">
+      <div
+        className="workspaceTableWrap"
+        data-scrollable={canScroll || undefined}
+        tabIndex={canScroll ? 0 : undefined}
+        role={canScroll ? 'region' : undefined}
+        aria-label={canScroll ? 'Таблица статуэток' : undefined}
+      >
+        <table className="workspaceTable" data-figures={isFigures || undefined}>
+          {isFigures && (
+            <colgroup>
+              <col className={styles.photoColumn} />
+              <col className={styles.idColumn} />
+              <col className={styles.nameColumn} />
+              <col className={styles.mediumColumn} />
+              {extraColumns.map(({ key }) => <col key={key} data-column={key} className={styles.extraColumn} />)}
+              <col className={styles.mediumColumn} />
+              <col className={styles.actionsColumn} />
+            </colgroup>
+          )}
           <thead className="awTableThead">
             <tr className="awTableTr">
               {section === 'figures' && head('Главное фото')}
@@ -30,9 +48,8 @@ export default function RecordTable({
               {section === 'figures' && (
                 <>
                   {head('Тип')}
-                  {optionalColumns
-                    .filter(([key]) => columns.includes(key))
-                    .map(([key, title]) => head(title, key === 'height' || key === 'length' ? key : null))}
+                  {extraColumns
+                    .map(({ key, title }) => head(title, key === 'height' || key === 'length' ? key : null))}
                   {head('Видимость')}
                 </>
               )}
@@ -82,9 +99,8 @@ export default function RecordTable({
                 {section === 'figures' && (
                   <>
                     <td className="awTableTd4">{db.kinds.find((kind) => kind.id === row.kindId)?.name || '—'}</td>
-                    {optionalColumns
-                      .filter(([key]) => columns.includes(key))
-                      .map(([key]) => (
+                    {extraColumns
+                      .map(({ key }) => (
                         <td className="awTableTd5" key={key}>
                           {key === 'author'
                             ? db.authors.find((author) => author.id === row.authorId)?.name || '—'

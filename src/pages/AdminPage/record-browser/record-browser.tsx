@@ -2,8 +2,9 @@ import RecordFilters from './record-filters/record-filters';
 import { formatRussianCount } from '@/shared/lib/russian-count';
 import { adminRecordLabels } from '../admin-record-labels';
 import RecordTable from './record-table/record-table';
-import RecordPagination from './record-pagination/record-pagination';
-import { type RecordBrowserProps } from './record-browser.logic';
+import Pagination from '@/shared/ui/pagination/pagination';
+import type { RecordBrowserProps } from './record-browser.logic';
+import styles from './record-browser.module.css';
 
 export default function RecordBrowser({
   busy,
@@ -19,6 +20,7 @@ export default function RecordBrowser({
   setKindFilter,
   visibility,
   setVisibility,
+  changeCatalogTypesVisibility,
   columns,
   setColumns,
   optionalColumns,
@@ -30,8 +32,6 @@ export default function RecordBrowser({
   label,
   currentPage,
   pageCount,
-  per,
-  setPer,
   Visibility,
   formatArticleDate,
 }: RecordBrowserProps) {
@@ -63,6 +63,23 @@ export default function RecordBrowser({
           </button>
         )}
       </div>
+      {section === 'kinds' && (
+        <div className={styles.catalogSetting}>
+          <label className="adminSwitch">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={db.showCatalogTypes !== false}
+              disabled={busy}
+              onChange={(event) => changeCatalogTypesVisibility(event.currentTarget.checked)}
+              aria-describedby="catalog-types-hint"
+            />
+            <span className="adminSwitchUi" aria-hidden="true" />
+            <span>Показывать фильтр «Типы» на сайте</span>
+          </label>
+          <p id="catalog-types-hint" className="adminHint">При выключении фильтр исчезнет, а опубликованные статуэтки останутся в каталоге.</p>
+        </div>
+      )}
       <RecordFilters
         q={q}
         setQ={setQ}
@@ -93,7 +110,7 @@ export default function RecordBrowser({
         formatArticleDate={formatArticleDate}
         rows={rows}
       />
-      <RecordPagination currentPage={currentPage} pageCount={pageCount} setPage={setPage} per={per} setPer={setPer} />
+      <Pagination label="Страницы списка в админке" page={currentPage} pageCount={pageCount} onPageChange={setPage} showSinglePage />
     </>
   );
 }

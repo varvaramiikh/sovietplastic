@@ -1,4 +1,4 @@
-import { requestCatalog } from '@/api/catalog';
+import { requestCatalog, requestCatalogTypesVisibility } from '@/api/catalog';
 import { isStaticDemo } from '@/shared/lib/urls';
 
 let catalog: any = null;
@@ -15,9 +15,21 @@ export async function loadServerDb(admin = false) {
 export async function saveServerDb(db: any) {
   const saved = await requestCatalog('/api/admin/data', db);
   administration = saved;
+  notifyCatalogUpdated();
+  return saved;
+}
+
+export async function saveCatalogTypesVisibility(showCatalogTypes: boolean) {
+  const saved = await requestCatalogTypesVisibility(showCatalogTypes);
+  if (administration) administration = { ...administration, showCatalogTypes: saved };
+  if (catalog) catalog = { ...catalog, showCatalogTypes: saved };
+  notifyCatalogUpdated();
+  return saved;
+}
+
+function notifyCatalogUpdated() {
   try { localStorage.setItem('sp-catalog-updated', String(Date.now())); } catch {}
   window.dispatchEvent(new Event('sp-catalog-updated'));
-  return saved;
 }
 
 export function setPreviewDb(db: any) { catalog = db; }
