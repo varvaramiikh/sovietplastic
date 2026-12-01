@@ -1,7 +1,5 @@
 :global(.siteHeaderLink.siteHeaderLink) {
   --brand-accent: #4e6488;
-  --brand-hover: #3e5a80;
-  --brand-accent-hover: #24416a;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -16,15 +14,14 @@
 
 :global(.siteHeaderLink.siteHeaderLink[data-inverted]) {
   --brand-accent: #a9b9d2;
-  --brand-hover: #b5cbe6;
-  --brand-accent-hover: #fff;
   color: #fff;
 }
 
 :global(.siteHeaderLabel), :global(.siteHeaderLabelAccent) { transition: color .18s ease; }
 :global(.siteHeaderLabelAccent) { color: var(--brand-accent); }
-:global(.siteHeaderLink:is(:hover, :focus-visible) .siteHeaderLabel) { color: var(--brand-hover); }
-:global(.siteHeaderLink:is(:hover, :focus-visible) .siteHeaderLabelAccent) { color: var(--brand-accent-hover); }
+:global(.siteHeaderLink:is(:hover, :focus-visible) :is(.siteHeaderLabel, .siteHeaderLabelAccent)) {
+  color: #6381ac;
+}
 
 :global(.siteHeaderImage.siteHeaderImage) {
   height: var(--site-brand-logo-height);
