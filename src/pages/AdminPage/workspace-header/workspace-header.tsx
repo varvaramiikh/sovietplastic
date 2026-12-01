@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import AdminPanelLink from '@/features/auth/ui/admin-panel-link/admin-panel-link';
+import Icon from '@/shared/ui/icon/icon';
 import FooterBrand from '@/widgets/site-footer/footer-brand/footer-brand';
 import ProfileMenu from '@/widgets/site-header/header-actions/profile-menu/profile-menu';
 import { type WorkspaceHeaderProps } from './workspace-header.logic';
@@ -80,7 +81,8 @@ export default function WorkspaceHeader({ me, signOut, followSectionLink, guarde
         aria-expanded={navOpen}
         onClick={() => setNavOpen(!navOpen)}
       >
-        <span className={styles.hamburger} aria-hidden="true" />
+        <span>Разделы</span>
+        <Icon name="catalogIcon1" className={styles.navigationChevron} />
       </button>
     </header>
   );
