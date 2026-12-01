@@ -2,11 +2,9 @@
 
 :global(.siteOpt:hover){background:#F8FAFD;color:#1B2A41}
 
-/*
 @media (max-width:767px) {
   :global(.siteOpt) { white-space:normal; height:auto; min-height:44px; }
 }
-*/
 
 :global(.spWrapGroup6.spWrapGroup6) {
   display: flex;
@@ -41,7 +39,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  min-width: 230px;
+  width: 230px;
   height: 44px;
   padding: 0 18px 0 16px;
   border: 1px solid #C9D1DB;
@@ -68,7 +66,7 @@
   top: calc(100% + 6px);
   right: 0;
   z-index: 42;
-  min-width: 100%;
+  width: 100%;
   margin: 0;
   padding: 6px;
   list-style: none;
@@ -77,4 +75,35 @@
   border-radius: 8px;
   box-shadow: 0 12px 32px rgba(27, 42, 65, 0.12);
   box-sizing: border-box;
+}
+
+@media (max-width: 1024px) {
+  :global(.spWrapGroup6.spWrapGroup6) {
+    gap: 8px;
+  }
+  :global(.spWrapGroup6 .spWrapCatSortLabel) {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  :global(.spWrapGroup6.spWrapGroup6) { gap: 6px; }
+  :global(.spWrapGroup6 .spWrapCatSortLabel) { font-size: 12px; }
+}
+
+@media (max-width: 515px) {
+  :global(.spWrapGroup6 .spWrapGroup7) { flex: 0 1 170px; min-width: 0; }
+  :global(.spWrapGroup6 .spWrapButton3) {
+    width: 100%;
+    gap: 6px;
+    padding-inline: 6px;
+    font-size: clamp(13px, 3.7vw, 15px);
+    text-align: left;
+  }
+  :global(.spWrapGroup6 .spWrapCatalogSortOptions) {
+    left: 0;
+    right: auto;
+    width: max(100%, 188px);
+  }
 }

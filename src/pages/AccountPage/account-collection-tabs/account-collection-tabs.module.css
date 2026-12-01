@@ -10,35 +10,21 @@
 
 :global(.siteStatS){margin-top:6px;font-size:14px;color:#4E6488}
 
-/*
-@media (max-width:900px) {
+@media (max-width:600px) {
   :global(.siteStats){grid-template-columns:minmax(0,1fr)}
 }
-*/
 
-/*
-@media (max-width:767px) {
-  :global(.siteStats) { grid-template-columns:minmax(0,1fr); }
-}
-*/
-
-/*
 @media (max-width:767px) {
   :global(.siteStat) { padding:20px 16px; gap:12px; }
 }
-*/
 
-/*
 @media (max-width:767px) {
   :global(.siteStatN) { font-size:36px; }
 }
-*/
 
-/*
 @media (max-width:480px) {
   :global(.siteStatL) { letter-spacing:.08em; }
 }
-*/
 
 :global(.spStatsLayout.spStatsLayout) {
   margin-top: 40px;
@@ -76,4 +62,8 @@
 
 :global(.spStatSLayout2.spStatSLayout2) {
   display: block;
+}
+
+@media (max-width:480px) {
+  :global(.siteStats) { gap: 10px; }
 }

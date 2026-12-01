@@ -33,13 +33,11 @@ html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,b
 .isActiveTab{color:#1B2A41}.isActiveTab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:#1B2A41}
 .siteTabN{font-size:12px;letter-spacing:0;color:#4E6488}
 .siteNote{width:100%;min-height:64px;margin-top:12px;padding:10px 12px;border:1px solid #C9D1DB;border-radius:6px;background:#FFFFFF;color:#252932;font-family:inherit;font-size:14px;line-height:20px;resize:vertical;box-sizing:border-box}
-/*
 @media (max-width:900px){
 .pageContainer{padding-left:20px !important;padding-right:20px !important}
 .siteProf{grid-template-columns:minmax(0,1fr);gap:28px;padding:24px}
 .siteFields{grid-template-columns:minmax(0,1fr)}
 }
-*/
 .siteAva{flex:none;border-radius:50%;background:#DBE2EA;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .siteStatOn,.siteStatOn:hover{border-color:#1B2A41;background:#FFFFFF}
 @keyframes sp-slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
@@ -51,11 +49,9 @@ html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,b
 .siteToast{position:fixed;left:50%;bottom:32px;z-index:1100;transform:translateX(-50%);padding:14px 20px;border-radius:8px;background:#1B2A41;color:#FFFFFF;font-size:15px;box-shadow:0 12px 32px rgba(27,42,65,.25)}
 
 
-/*
 @media (max-width:767px) {
   .siteToast { max-width:calc(100% - 32px); bottom:16px; }
 }
-*/
 
 .accountGroup.accountGroup {
   font-family: 'Onest', system-ui, sans-serif;

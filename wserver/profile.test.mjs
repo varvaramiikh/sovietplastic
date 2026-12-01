@@ -142,6 +142,27 @@ test('Own profile: persistence, duplicates, roles, identity and private avatars'
     assert.equal(cleared.status, 200);
     assert.equal(cleared.data.user.avatar, '');
     assert.equal((await call('/api/auth/avatar', undefined, again.cookie)).status, 404);
+
+    const otherSession = await call('/api/auth/login', { email: current.email, password });
+    assert.equal(otherSession.status, 200);
+    const newPassword = 'Test_ProfileNew1234!';
+    const changedProfile = { name: 'TEST_ Password change', newPassword };
+    assert.equal((await call('/api/auth/profile', changedProfile, again.cookie)).status, 400);
+    assert.equal(
+      (await call('/api/auth/profile', { ...changedProfile, currentPassword: 'Incorrect123!' }, again.cookie)).status,
+      400,
+    );
+    assert.equal((await call('/api/auth/me', undefined, again.cookie)).data.user.name, current.name);
+    assert.equal((await userStore.findById(ids[0])).password, originalA.password);
+
+    const changed = await call('/api/auth/profile', { ...changedProfile, currentPassword: password }, again.cookie);
+    assert.equal(changed.status, 200, JSON.stringify(changed.data));
+    assert.equal(changed.data.user.name, changedProfile.name);
+    assert.equal(changed.data.user.password, undefined);
+    assert.equal((await call('/api/auth/me', undefined, again.cookie)).status, 200);
+    assert.equal((await call('/api/auth/me', undefined, otherSession.cookie)).status, 401);
+    assert.equal((await call('/api/auth/login', { email: current.email, password })).status, 401);
+    assert.equal((await call('/api/auth/login', { email: current.email, password: newPassword })).status, 200);
   } finally {
     if (userStore.pool && ids.length)
       await userStore.pool.query('DELETE FROM public.users WHERE id=ANY($1::int[])', [ids]);

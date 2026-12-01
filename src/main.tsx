@@ -10,6 +10,7 @@ import { authRequest } from '@/api/auth';
 import { cacheUser } from '@/features/auth/model/auth';
 import { loadCollection } from '@/features/collection/model/collection';
 import { loadServerDb, setPreviewDb } from '@/data/serverDb';
+import { startMetrika } from '@/shared/lib/metrika';
 
 async function start() {
   if (new URLSearchParams(location.search).get('adminPreview') === '1' && window.parent !== window) {
@@ -66,4 +67,5 @@ async function start() {
   }
   createRoot(document.getElementById('root')!).render(<App />);
 }
+startMetrika();
 void start();

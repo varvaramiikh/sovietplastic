@@ -225,7 +225,7 @@ try {
   );
   ok('COLLECTION-DRAFT-RELOAD', 'Pending owner-bound draft restored and saved after reload');
   await login(a, accounts[2]);
-  await a.goto(BASE + '/admin');
+  await a.goto(BASE + '/admin/figures');
   await a.locator('.workspaceToolbar').waitFor();
   await a.getByRole('searchbox').fill(prefix);
   await a.locator('.workspaceRowTitle').click();

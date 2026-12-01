@@ -15,17 +15,13 @@ html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,b
 .siteTab:hover{background:#EDF0F4}
 .isActiveTab{background:#1B2A41;border-color:#1B2A41;color:#FFFFFF}
 .isActiveTab:hover{background:#1B2A41}
-/*
 @media (max-width:900px){
 .pageContainer{padding-left:20px !important;padding-right:20px !important}
 }
-*/
 
-/*
 @media (max-width:767px) {
   .siteTab { padding-inline:12px; font-size:12px; letter-spacing:.08em; }
 }
-*/
 
 .materialsGroup.materialsGroup {
   font-family: 'Onest', system-ui, sans-serif;

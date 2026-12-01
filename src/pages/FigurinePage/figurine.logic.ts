@@ -14,7 +14,7 @@ export default class FigurineLogic extends WishlistLogic {
     } catch {}
     const id =
       /^[1-9][0-9]*$/.test(requested || '') && Number.isSafeInteger(Number(requested)) ? Number(requested) : null;
-    this.state = { id, view: 0, tagsOpen: false, seed: Math.floor(Math.random() * 200) + 1 };
+    this.state = { id, tagsOpen: false, seed: Math.floor(Math.random() * 200) + 1 };
   }
   componentDidMount() {
     this.spInit();
@@ -39,22 +39,10 @@ export default class FigurineLogic extends WishlistLogic {
       return x.id === st.id;
     })[0];
     if (!item) return { notFound: true };
-    var VIEWS = [
-      { label: 'Главный ракурс — предмет целиком', h: '84%', mt: '0px' },
-      { label: 'Вид сбоку', h: '74%', mt: '0px' },
-      { label: 'Верхняя часть крупно', h: '170%', mt: '60%' },
-      { label: 'Основание и клеймо', h: '190%', mt: '-95%' },
-      { label: 'Общий вид в витрине', h: '58%', mt: '0px' },
-    ];
-    if (item.photos?.length)
-      VIEWS = item.photos.map((photo, n) => ({
-        label: n === 0 ? 'Главное фото' : 'Фото ' + (n + 1),
-        h: '90%',
-        mt: '0px',
-        img: photo.img,
-        thumb: photo.thumb || photo.img,
-      }));
-    var vi = st.view % VIEWS.length;
+    const photos = (item.photos?.length ? item.photos : [{ img: item.img }]).map((photo, index) => ({
+      src: photo.img || photo.thumb || item.img,
+      alt: index ? item.title + ', фото ' + (index + 1) : item.title,
+    }));
     var mkTags = function (tags) {
       return tags.map(function (t) {
         return Object.assign({}, t, {
@@ -161,28 +149,7 @@ export default class FigurineLogic extends WishlistLogic {
       closeTags: function () {
         self.setState({ tagsOpen: false });
       },
-      view: VIEWS[vi],
-      viewAlt: item.title + ': ' + VIEWS[vi].label.toLowerCase(),
-      viewLabel: VIEWS[vi].label,
-      viewNo: vi + 1,
-      viewCount: VIEWS.length,
-      hasMultipleViews: VIEWS.length > 1,
-      views: VIEWS.map(function (v, n) {
-        return Object.assign({}, v, {
-          img: v.thumb || v.img || item.img,
-          cls: n === vi ? 'isCurrentPhoto' : '',
-          selected: n === vi,
-          pick: function () {
-            self.setState({ view: n });
-          },
-        });
-      }),
-      prevView: function () {
-        self.setState((state) => ({ view: (state.view + VIEWS.length - 1) % VIEWS.length }));
-      },
-      nextView: function () {
-        self.setState((state) => ({ view: (state.view + 1) % VIEWS.length }));
-      },
+      photos,
       others: others,
     };
   }

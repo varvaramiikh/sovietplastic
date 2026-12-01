@@ -1,13 +1,12 @@
 :global(.siteFilters){display:flex;flex-direction:column;gap:16px}
 
-/*
-@media (max-width:767px) {
-  :global(.siteFilters + div) { gap:16px !important; }
+@media (max-width:480px) {
+  :global(.siteFilters .categoryChips) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding: 2px var(--page-gutter);
+  }
+  :global(.categoryChips .filterChip) { flex: none; }
 }
-*/
-
-/*
-@media (max-width:767px) {
-  :global(.siteFilters + div > div) { max-width:100%; flex-wrap:wrap; }
-}
-*/

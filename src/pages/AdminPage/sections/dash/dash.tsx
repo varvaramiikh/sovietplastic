@@ -1,80 +1,54 @@
-// @ts-nocheck
-import Button from '@/shared/ui/button/button.tsx';
-import { Fragment } from 'react';
-import type { SectionSDashProps } from './dash.logic';
-import './dash.module.css';
-import { __s, __href } from '@/shared/lib/dc';
+import { ADMIN_SECTION_ROUTES } from '@/app/routes';
+import Link from '@/shared/ui/link/link';
+import { missingFigureFields, recentChanges, totals, type AdminOverviewProps } from './dash.logic';
+import styles from './dash.module.css';
 
-export default function SectionSDash({ $v }: SectionSDashProps) {
+const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short' });
+
+export default function AdminOverview({ db, names, singular }: AdminOverviewProps) {
+  const changes = recentChanges(db);
+  const tasks = missingFigureFields(db);
+
   return (
     <>
-      <div className="adminTop">
-        <div className="aTopGroup">
-          <h1 className="adminH1">Обзор</h1>
-          <p className="adminSub">{$v?.dash?.hello}</p>
-        </div>
-        <Button type="button" className="adminBtn" onClick={$v?.dash?.addFigure}>
-          + Добавить статуэтку
-        </Button>
-      </div>
-      <div className="adminTiles aTilesLayout">
-        {($v?.dash?.tiles || []).map((t, $index) => (
-          <Fragment key={$index}>
-            <Button type="button" className="adminTile" onClick={t?.go}>
-              <p className="n">{t?.n}</p>
-              <p className="l">{t?.l}</p>
-            </Button>
-          </Fragment>
+      <h1 className="adminH1">Обзор</h1>
+      <div className={`adminTiles ${styles.totals}`}>
+        {totals.map((section) => (
+          <Link className={`adminTile ${styles.tile}`} href={ADMIN_SECTION_ROUTES[section]} key={section}>
+            <p className="n">{db[section].length.toLocaleString('ru-RU')}</p>
+            <p className="l">{names[section]}</p>
+          </Link>
         ))}
       </div>
-      <p className="adminSync aSyncLayout">
-        <i className="aSyncDivider"></i>
-        {$v?.dash?.sync}
-      </p>
-      <div className="adminSplit aSplitLayout">
-        <section className="adminCard">
-          <h2 className="aCardHeading">Последние изменения</h2>{' '}
-          {$v?.dash?.noRecent ? (
-            <>
-              <p className="adminHint aHintLayout">
-                Изменений пока нет.
-              </p>
-            </>
-          ) : null}{' '}
-          <div className="aCardGroup">
-            {($v?.dash?.recent || []).map((r, $index) => (
-              <Fragment key={$index}>
-                <div className="adminTr aTrLayout">
-                  <span className="adminHint">{r?.type}</span>
-                  <Button type="button" className="adminTbtn" onClick={r?.go}>
-                    {r?.title}
-                  </Button>
-                  <span className="adminHint">{r?.date}</span>
-                </div>
-              </Fragment>
-            ))}
-          </div>
+      <div className={`adminSplit ${styles.panels}`}>
+        <section className={`adminCard ${styles.panel}`} aria-labelledby="admin-recent-heading">
+          <h2 id="admin-recent-heading">Последние изменения</h2>
+          {changes.length ? (
+            <ul className={styles.list}>
+              {changes.map(({ section, id, title, timestamp }) => (
+                <li className={`${styles.row} ${styles.change}`} key={`${section}:${id}`}>
+                  <span className="adminHint">{singular[section]}</span>
+                  <Link className="adminTbtn" href={`${ADMIN_SECTION_ROUTES[section]}?edit=${id}`}>{title}</Link>
+                  <time className="adminHint" dateTime={new Date(timestamp).toISOString()}>
+                    {dateFormat.format(timestamp)}
+                  </time>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="adminHint">Изменений пока нет.</p>
+          )}
         </section>
-        <section className="adminCard">
-          <h2 className="aCardHeading2">Что заполнить</h2>
-          <p className="adminHint">Считается по текущим данным.</p>
-          <div className="aCardGroup2">
-            {($v?.dash?.tasks || []).map((t, $index) => (
-              <Fragment key={$index}>
-                <div className="adminTr aTrLayout2">
-                  <span className="aTrLabel3">{t?.l}</span>
-                  <b className="aTrEmphasis">{t?.n}</b>
-                  {t?.has ? (
-                    <>
-                      <Button type="button" className="adminLink aLinkLayout" onClick={t?.go}>
-                        Показать
-                      </Button>
-                    </>
-                  ) : null}
-                </div>
-              </Fragment>
+        <section className={`adminCard ${styles.panel}`} aria-labelledby="admin-missing-heading">
+          <h2 id="admin-missing-heading">Что заполнить</h2>
+          <dl className={styles.list} aria-label="Незаполненные данные статуэток">
+            {tasks.map(({ label, count }) => (
+              <div className={`${styles.row} ${styles.task}`} key={label}>
+                <dt>{label}</dt>
+                <dd>{count.toLocaleString('ru-RU')}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </section>
       </div>
     </>

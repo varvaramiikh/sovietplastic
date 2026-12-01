@@ -31,6 +31,7 @@
   padding: 0;
   color: inherit;
   cursor: pointer;
+  transition: none;
 }
 
 :global(.workspaceTable td) {
@@ -67,4 +68,12 @@
 
 :global(.workspaceEmpty) {
   padding: 24px;
+}
+
+@media (max-width:1024px) {
+  :global(.workspaceTable) { min-width: 1120px; }
+}
+
+@media (max-width:480px) {
+  :global(.workspaceTableWrap) { margin-inline: -16px; border-radius: 0; }
 }

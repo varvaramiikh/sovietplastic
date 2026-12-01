@@ -76,6 +76,8 @@ function View({ $v }: { $v: any }) {
             dropAvatar: $v?.dropAvatar,
             draft: $v?.draft,
             setName: $v?.setName,
+            currentPassword: $v?.currentPassword,
+            setCurrentPassword: $v?.setCurrentPassword,
             pass: $v?.pass,
             setPass: $v?.setPass,
             pass2: $v?.pass2,

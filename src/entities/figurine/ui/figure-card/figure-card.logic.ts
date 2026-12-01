@@ -23,4 +23,5 @@ export interface FigureCardItem {
 export interface FigureCardProps {
   item: FigureCardItem;
   href?: string;
+  readOnly?: boolean;
 }

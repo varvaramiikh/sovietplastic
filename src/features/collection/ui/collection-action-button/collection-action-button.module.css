@@ -45,3 +45,12 @@
   opacity: 1;
   transform: none;
 }
+
+@media (max-width: 480px) {
+  :global(.figureCardActions .collectionAction) { width: 28px; height: 28px; }
+  :global(.figureCardActions .collectionAction svg) { width: 22px; height: 22px; }
+}
+
+@media (hover: none) {
+  :global(.collectionAction::after) { display: none; }
+}

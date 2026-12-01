@@ -10,6 +10,19 @@ export const ROUTES = {
   Admin: '/admin',
 } as const;
 
+export const ADMIN_SECTION_ROUTES = {
+  figures: '/admin/figures',
+  infos: '/admin/materials',
+  banners: '/admin/banners',
+  kinds: '/admin/figure-types',
+  authors: '/admin/authors',
+  tags: '/admin/tags',
+  users: '/admin/users',
+} as const;
+
+export type AdminSection = keyof typeof ADMIN_SECTION_ROUTES;
+export type AdminPageSection = AdminSection | 'overview';
+
 export const DESIGN_ROUTES = {
   SiteHeader: '/_design/site-header',
   SiteFooter: '/_design/site-footer',

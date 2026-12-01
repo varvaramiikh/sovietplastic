@@ -84,7 +84,7 @@ try {
   await p.locator('#f-pass').fill(pass);
   await p.locator('form button[type=submit]').click();
   await p.waitForURL('**/account');
-  await nav('/admin');
+  await nav('/admin/figures');
   await p.waitForSelector('.workspaceToolbar');
   for (const [key, name] of [
     ['kinds', 'Типы статуэток'],
@@ -172,12 +172,12 @@ try {
     if (!photos[1].isMain) {
       for (const ph of photos) ph.isMain = ph.id === photos[1].id;
       assert.equal((await save(d)).status, 200);
-      await nav('/admin');
+      await nav('/admin/figures');
       await p.waitForSelector('.workspaceToolbar');
       await row(prefix + '_figure');
       await p.getByRole('tab', { name: 'Фотографии', exact: true }).click();
     }
-    await nav('/admin');
+    await nav('/admin/figures');
     await p.waitForSelector('.workspaceToolbar');
     await row(prefix + '_figure');
     await p.getByRole('tab', { name: 'Фотографии', exact: true }).click();
@@ -229,7 +229,7 @@ try {
     assert.equal(r.status, 400, 'API принимает две главные фотографии одновременно: HTTP ' + r.status);
   });
   await test('SESSION-EXPIRE', async () => {
-    await nav('/admin');
+    await nav('/admin/figures');
     await p.waitForSelector('.workspaceToolbar');
     await section('Баннеры');
     await row(prefix + '_banners_edit');
@@ -343,7 +343,7 @@ try {
   });
 
   await test('PHOTO-REPLACE-DELETE', async () => {
-    await nav('/admin');
+    await nav('/admin/figures');
     await p.waitForSelector('.workspaceToolbar');
     await row(prefix + '_figure');
     await p.getByRole('tab', { name: 'Фотографии', exact: true }).click();

@@ -94,3 +94,14 @@
 :global(.figureCardFigureImage.figureCardFigureImage) {
   display: block; height: 100%; width: 100%; max-width: 100%; object-fit: cover; object-position: center;
 }
+
+@media (min-width: 601px) and (max-width: 900px) {
+  :global(.homeGrid4 .figureCardTitle) { font-size: 15px; line-height: 1.35; }
+}
+
+@media (max-width: 480px) {
+  .root { padding: 7px; }
+  .root :global(.figureCardActions) { top: 11px; right: 11px; }
+  :global(.figureCardBody) { padding: 10px 2px 3px; }
+  :global(.figureCardTitle) { font-size: 14px; line-height: 19px; }
+}

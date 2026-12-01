@@ -17,22 +17,18 @@ a{color:#252932;text-decoration:none}a:hover{color:#3E5A88}
 figure.pageContainer>*,article>header>nav{max-width:none;margin-left:0;margin-right:0}
 .siteText p{margin:0 0 20px;font-size:19px;line-height:31px}
 .siteText a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#A9B9D2;text-decoration-thickness:2px}
-/*
 @media (max-width:900px){
 .pageContainer{padding-left:20px !important;padding-right:20px !important}
 }
-*/
 
 
 
-/*
 @media (max-width:767px) {
   .siteText { min-width:0; }
   .siteText table { font-size:14px !important; }
   .siteText th, .siteText td { overflow-wrap:anywhere; }
   figure.pageContainer > div { height:300px !important; gap:12px !important; }
 }
-*/
 
 .articleGroup.articleGroup {
   font-family: 'Onest', system-ui, sans-serif;
@@ -61,6 +57,14 @@ figure.pageContainer>*,article>header>nav{max-width:none;margin-left:0;margin-ri
 
 .articleContent2.articleContent2 {
   flex: none;
+}
+
+@media (min-width: 1441px) {
+  .articleContent, .articleContent2 { --page-gutter: 48px; }
+}
+
+@media (max-width:480px) {
+  .siteText p { font-size: 17px; line-height: 26px; }
 }
 
 .articleGroup3.articleGroup3 {

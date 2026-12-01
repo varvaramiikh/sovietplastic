@@ -1,5 +1,5 @@
 
-:root { --page-gutter: 48px; }
+:root { --page-gutter: max(48px, calc((100% - 1344px) / 2)); }
 *, *::before, *::after { box-sizing: border-box; }
 body { min-width: 320px; }
 img { max-width: 100%; }
@@ -16,49 +16,24 @@ h1, h2, h3, p, dd { overflow-wrap: anywhere; }
 nav[aria-label="Навигационная цепочка"] { flex-wrap: wrap; line-height: 1.6; }
 .siteText { overflow-wrap: anywhere; }
 
-/*
-@media (min-width: 1920px) {
-  :root { --page-gutter: max(64px, calc((100vw - 1680px) / 2)); }
-}
-*/
-/*
 @media (min-width: 1025px) and (max-width: 1279px) {
   :root { --page-gutter: 32px; }
 }
-*/
-/*
 @media (max-width: 1024px) {
   :root { --page-gutter: 24px; }
-  .siteHeader > div { align-items: flex-start !important; }
-  .siteHeader > div > div { gap: 24px !important; }
-  .siteHeader nav { gap: 20px !important; }
-  .siteFooter nav { gap: 24px !important; }
 }
-*/
-/*
-@media (max-width: 767px) {
+@media (max-width: 900px) {
   :root { --page-gutter: 20px; }
-  .siteHeader > div { gap: 12px !important; }
-  .siteHeader > div > div { width: 100%; justify-content: space-between; gap: 12px !important; }
-  .siteHeader nav { gap: 8px 18px !important; font-size: 11px !important; letter-spacing: .08em !important; }
-  .siteHeader nav a { display: inline-flex; align-items: center; min-height: 44px; }
-  .siteHeader [data-profile-menu] { flex: none; align-self: center; }
-  .siteFooter.siteFooter { padding-top: 32px !important; }
-  .siteFooter > div { align-items: flex-start !important; gap: 24px !important; }
-  .siteFooter > div > a span { font-size: 17px !important; }
-  .siteFooter > div > a img { height: 36px !important; }
-  .pageContainer h1 { font-size: clamp(30px, 6.5vw, 46px) !important; line-height: 1.08 !important; }
-  .pageContainer h2, .homeContainer h2 { font-size: clamp(28px, 6vw, 40px) !important; line-height: 1.12 !important; }
-  main > .pageContainer, main > article > header.pageContainer { padding-top: 32px !important; }
-  .siteText p { font-size: 17px !important; line-height: 1.65 !important; }
 }
-*/
-/*
 @media (max-width: 480px) {
-  :root { --page-gutter: 16px; }
-  .siteHeader > div > a { font-size: 18px !important; }
-  .siteHeader > div > div > a { padding: 0 12px !important; font-size: 11px !important; letter-spacing: .08em !important; flex: none; }
-  .siteHeader nav { gap: 8px 12px !important; }
-  .siteFooter > div > a { gap: 8px !important; }
+  :root {
+    --page-heading-size: clamp(34px, 11vw, 48px);
+    --section-heading-size: clamp(28px, 9vw, 34px);
+  }
+  nav[aria-label="Навигационная цепочка"][aria-label] { font-size: 11px !important; }
+  main > .pageContainer, main > article > header.pageContainer { padding-top: 32px !important; }
+  .pageContainer .spWrapTitle.spWrapTitle, .pageContainer .spAuthTitle.spAuthTitle { line-height: .92; }
 }
-*/
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

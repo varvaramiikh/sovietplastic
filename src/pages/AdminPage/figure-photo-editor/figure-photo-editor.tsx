@@ -55,7 +55,7 @@ export default function FigurePhotoEditor({
                     if (event.target.checked) mainPhoto(photo);
                   }}
                 />
-                {photo.id === record?.pictureMainId ? '✓ Главное фото' : 'Сделать главным'}
+                {photo.id === record?.pictureMainId ? 'Главное фото' : 'Сделать главным'}
               </label>
               <label className="workspaceFileAction">
                 Заменить файл

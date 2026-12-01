@@ -1,7 +1,25 @@
 import TextInput from '@/shared/ui/text-input/text-input.tsx';
 import type { PurchasePlanFieldsProps } from './purchase-plan-fields.logic';
 import styles from './purchase-plan-fields.module.css';
-export default function PurchasePlanFields({ item }: PurchasePlanFieldsProps) {
+export default function PurchasePlanFields({ item, readOnly = false }: PurchasePlanFieldsProps) {
+  if (readOnly) {
+    return (
+      <dl className={`purchasePlan ${styles.root} ${styles.details}`}>
+        {item.note && (
+          <div>
+            <dt className="sitePlanL">Где планирую купить</dt>
+            <dd>{item.note}</dd>
+          </div>
+        )}
+        {item.price && (
+          <div>
+            <dt className="sitePlanL">Примерная цена</dt>
+            <dd>{item.price}</dd>
+          </div>
+        )}
+      </dl>
+    );
+  }
   return (
     <div className={'purchasePlan ' + styles.root}>
       <label className="sitePlanF">

@@ -1,6 +1,7 @@
 import Icon from '@/shared/ui/icon/icon';
 import Button from '@/shared/ui/button/button.tsx';
 import Link from '@/shared/ui/link/link.tsx';
+import { isStaticDemo } from '@/shared/lib/urls';
 import AvatarEditor from './avatar-editor/avatar-editor';
 import ProfileNameField from './profile-name-field/profile-name-field';
 import ProfilePasswordFields from './profile-password-fields/profile-password-fields';
@@ -45,9 +46,18 @@ export default function ProfileEditor({ model: $v }: ProfileEditorProps) {
                 }}
               />
               <ProfileNameField model={{ draft: $v?.draft, setName: $v?.setName }} />
-              <ProfilePasswordFields
-                model={{ pass: $v?.pass, setPass: $v?.setPass, pass2: $v?.pass2, setPass2: $v?.setPass2 }}
-              />
+              {!isStaticDemo && (
+                <ProfilePasswordFields
+                  model={{
+                    currentPassword: $v?.currentPassword,
+                    setCurrentPassword: $v?.setCurrentPassword,
+                    pass: $v?.pass,
+                    setPass: $v?.setPass,
+                    pass2: $v?.pass2,
+                    setPass2: $v?.setPass2,
+                  }}
+                />
+              )}
               {$v?.hasError ? (
                 <>
                   <p className="spDrawerText" role="alert">

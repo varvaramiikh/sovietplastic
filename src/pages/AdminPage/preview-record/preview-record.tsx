@@ -46,7 +46,6 @@ export default function PreviewRecord() {
                 isBanner: true,
                 img: banner.image,
                 title: banner.name,
-                label: 'КарболитЪ',
                 href: banner.linkUrl || '#top',
                 cta: banner.linkUrl ? 'Подробнее' : '',
                 hidden: false,

@@ -3,18 +3,29 @@
 :global(.siteReset:hover){border-color:#1B2A41}
 
 :global(.spWrapGroup5.spWrapGroup5) {
-  order: 1;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 24px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: end;
 }
 
 :global(.spWrapText.spWrapText) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   margin: 0;
   font-size: 16px;
 }
 
 :global(.spWrapEmphasis.spWrapEmphasis) {
   font-weight: 500;
+}
+
+@media (max-width: 1024px) {
+  :global(.spWrapGroup5 .spWrapText) { font-size: 14px; }
+}
+
+@media (max-width: 600px) {
+  :global(.spWrapGroup5 .spWrapText) { font-size: 13px; }
 }

@@ -11,11 +11,7 @@ export default function BannerSlide({ item: n }: BannerSlideProps) {
         <Image className="kSlideBgImage" src={n?.img} alt="" />
       </div>
       <div className="homeSlideText">
-        <p className="kSlideTextText"
-        >
-          <span className="kSlideTextLabel">{n?.label}</span>
-          <span className="kSlideTextLabel2">{n?.date}</span>
-        </p>
+        {!n?.isBanner && n?.label && <p className="kSlideTextText">{n.label}</p>}
         <p className="kSlideTextText2"
         >
           <Link href={__href(n?.href)} className="homeSlideTitle" tabIndex={n?.tab}>

@@ -6,7 +6,7 @@ export default function CheckButton({ className = '', pressed = false, onClick }
   return (
     <CollectionActionButton
       type="button"
-      className={[styles.button, 'collectionAction', pressed && styles.isCollected, className].filter(Boolean).join(' ')}
+      className={[styles.button, 'collectionAction', className].filter(Boolean).join(' ')}
       data-tip="Есть в каталоге"
       aria-label="Есть в каталоге"
       aria-pressed={pressed}

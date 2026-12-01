@@ -32,27 +32,21 @@ html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,b
 .siteChipN{font-size:12px;color:#4E6488}
 .isActiveFilter,.isActiveFilter:hover{background:#1B2A41;border-color:#1B2A41;color:#FFFFFF}
 .isActiveFilter .siteChipN{color:#A9B9D2}
-/*
 @media (max-width:900px){
 .pageContainer{padding-left:20px !important;padding-right:20px !important}
 .siteFrow{grid-template-columns:minmax(0,1fr);gap:8px}.siteFrow .siteFlabel{padding-top:0}
 }
-*/
 
-/*
 @media (min-width:768px) and (max-width:1024px) {
   .siteFrow { grid-template-columns:minmax(0,1fr); gap:8px; }
   .siteFrow .siteFlabel { padding-top:0; }
 }
-*/
-/*
 @media (max-width:767px) {
   .siteFrow { grid-template-columns:minmax(0,1fr); gap:8px; }
   .siteFrow .siteFlabel { padding-top:0; }
   .filterChip { height:auto; min-height:40px; max-width:100%; white-space:normal; text-align:left; padding:8px 12px; }
   [data-sort-control] [role="listbox"] { max-width:calc(100vw - 32px); }
 }
-*/
 
 .catalogGroup.catalogGroup {
   font-family: 'Onest', system-ui, sans-serif;

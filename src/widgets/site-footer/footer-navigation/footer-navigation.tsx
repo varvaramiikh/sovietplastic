@@ -6,10 +6,10 @@ export default function FooterNavigation() {
     <>
       <nav className="siteFooterNavigation" aria-label="Меню в подвале">
         {' '}
-        <Link href="/catalog" className="navLink spNavlinkLayout">
+        <Link href="/catalog" className="navLink siteFooterNavLink">
           Каталог
         </Link>{' '}
-        <Link href="/articles" className="navLink spNavlinkLayout2">
+        <Link href="/articles" className="navLink siteFooterNavLink">
           Материалы
         </Link>{' '}
       </nav>

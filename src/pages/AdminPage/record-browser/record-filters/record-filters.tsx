@@ -66,7 +66,7 @@ export default function RecordFilters({
               }}
             >
               <option className="awToolbarOption3" value="">
-                Любая видимость
+                Видимость
               </option>
               <option className="awToolbarOption4" value="yes">
                 Видимые

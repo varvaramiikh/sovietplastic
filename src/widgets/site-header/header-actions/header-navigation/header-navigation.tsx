@@ -12,11 +12,11 @@ export default function HeaderNavigation({ model: $v }: HeaderNavigationProps) {
         {($v?.links || []).map((link, $index) => (
           <Fragment key={$index}>
             {' '}
-            <Link href={__href(link?.href)} className="navLink spNavlinkLayout">
+            <Link href={__href(link?.href)} className="navLink siteHeaderNavLink">
               {link?.label}
               {link?.active ? (
                 <>
-                  <span className="spNavlinkLabel"></span>
+                  <span className="siteHeaderNavIndicator"></span>
                 </>
               ) : null}
             </Link>{' '}

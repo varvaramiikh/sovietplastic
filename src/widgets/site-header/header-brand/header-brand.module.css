@@ -13,3 +13,8 @@
   height: 38px;
   width: auto;
 }
+
+@media (max-width: 600px) {
+  :global(.siteHeaderLink.siteHeaderLink) { gap: 8px; font-size: 16px; }
+  :global(.siteHeaderImage.siteHeaderImage) { height: 30px; max-width: none; }
+}

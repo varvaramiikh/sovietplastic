@@ -7,6 +7,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .adminTopbar{position:sticky;top:0;z-index:58;height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 28px;background:#1B2A41;color:#FFFFFF;font-family:'Onest',system-ui,sans-serif}
 .adminBrand{display:flex;align-items:center;gap:10px;padding:0;border:0;background:transparent;color:#FFFFFF;font-family:inherit;font-size:17px;line-height:18px;text-align:left;cursor:pointer}
+.adminBrand:hover{color:#FFFFFF}
 .adminBrand small{display:block;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#A9B9D2}
 .adminToplink{padding:0;border:0;background:transparent;color:#DCE2EA;font-family:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .adminToplink:hover{color:#FFFFFF}
@@ -141,8 +142,8 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .adminSplit{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
 .adminTbl{width:100%}
 .adminTr{display:grid;gap:14px;align-items:center;padding:12px 8px;border-bottom:1px solid #DCE2EA;font-size:15px}
-.adminTr:hover{background:#FBFCFE}
-.adminTh,.adminTh:hover{padding:10px 8px;border-bottom:1px solid #C9D1DB;background:transparent;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#4E6488}
+.adminTr:not(.adminTh):hover{background:#FBFCFE}
+.adminTh{padding:10px 8px;border-bottom:1px solid #C9D1DB;background:transparent;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:#4E6488}
 .adminTr>div{min-width:0}
 .adminDd{position:relative;width:100%;min-width:0}
 .adminFilters .adminDd{width:auto;min-width:170px}
@@ -174,7 +175,7 @@ html,body{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{d
 .adminSwitch input:focus-visible+.adminSwitchUi{outline:2px solid #3E5A88;outline-offset:2px}
 .adminSwitch input:disabled+.adminSwitchUi{opacity:.5}
 .adminSorth{padding:0;border:0;background:transparent;color:#4E6488;font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;text-align:left;cursor:pointer}
-.adminSorth:hover{color:#1B2A41}.adminSorth i{font-style:normal}
+.adminSorth i{font-style:normal}
 .adminPagebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:24px}
 .adminPagebar .adminPages{margin:0}
 .adminSync{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:#4E6488}.adminSync i{width:8px;height:8px;border-radius:50%;background:#7D9584}
@@ -192,10 +193,6 @@ button.adminTile{display:block;width:100%;border:1px solid transparent;font-fami
 button.adminTile:hover{border-color:#C9D1DB}
 button.adminPhImg{width:100%;padding:0;border:0;cursor:zoom-in}
 .adminSplit{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
-/*
 @media (max-width:1100px){.adminForm,.adminSplit{grid-template-columns:minmax(0,1fr)}.adminTiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-*/
-/*
 @media (max-width:800px){.adminApp{grid-template-columns:minmax(0,1fr)}.adminSide{position:static;height:auto;border-right:0;border-bottom:1px solid #DCE2EA}.adminMain{padding:24px 20px 80px}.adminFormhead{margin:-24px -20px 20px;padding:14px 20px}.adminGrid2{grid-template-columns:minmax(0,1fr)}.adminTopbar{height:auto;flex-wrap:wrap;padding:12px 16px}.adminTopme{display:none}.adminTbl{overflow-x:auto}.adminTr{min-width:860px}}
-*/
 

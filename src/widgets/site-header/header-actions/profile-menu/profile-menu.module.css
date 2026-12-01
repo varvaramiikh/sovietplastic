@@ -90,3 +90,18 @@
   text-align: left;
   cursor: pointer;
 }
+
+@media (max-width: 600px) {
+  :global(.siteHeaderLink2.siteHeaderLink2) {
+    height: 36px;
+    padding-inline: 12px;
+    font-size: 12px;
+    letter-spacing: .08em;
+  }
+  :global(.siteHeaderButton.siteHeaderButton) { width: 36px; height: 36px; }
+}
+
+@media (max-width: 480px) {
+  :global(.siteHeaderLink2.siteHeaderLink2),
+  :global(.siteHeaderGroup3.siteHeaderGroup3) { grid-area: 1 / 2; }
+}

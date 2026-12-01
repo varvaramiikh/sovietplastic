@@ -24,7 +24,7 @@
 
 :global(.spSplitRHeading.spSplitRHeading) {
   margin: 0;
-  font-size: clamp(40px, 4.7vw, 68px);
+  font-size: var(--section-heading-size, clamp(40px, 4.7vw, 68px));
   font-weight: 500;
   line-height: 0.9;
   letter-spacing: -0.02em;

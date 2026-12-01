@@ -6,7 +6,7 @@ import styles from './catalog-search.module.css';
 
 export default function CatalogSearch({ model: { q, setQ } }: CatalogSearchProps) {
   return (
-    <div className={styles.search}>
+    <div className={`catalogSearch ${styles.search}`}>
       <label className={styles.label} htmlFor="cat-search">
         Поиск по каталогу
       </label>

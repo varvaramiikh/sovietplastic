@@ -19,3 +19,8 @@
   border-bottom-color: #1b2a41;
   color: #1b2a41;
 }
+
+@media (max-width:480px) {
+  :global(.workspaceTabs) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  :global(.workspaceTab) { flex: none; white-space: nowrap; }
+}

@@ -34,7 +34,7 @@ try {
   const admin=await browser.newContext();try{
    const login=await admin.request.post(BASE+'/api/auth/login',{data:{email:process.env.QA_ADMIN_EMAIL || 'admin@karbolit.local',password:process.env.QA_ADMIN_PASSWORD || 'admin1234'}});assert.equal(login.status(),200);
    const before=(await(await admin.request.get(BASE+'/api/admin/data')).json()).db;
-   const page=await admin.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(BASE+'/admin');await page.locator('.workspaceToolbar').waitFor();await page.locator('.adminNavi').filter({hasText:/^Материалы/}).click();
+   const page=await admin.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(BASE+'/admin/materials');await page.locator('.workspaceToolbar').waitFor();
    const search=page.getByRole('searchbox',{name:'Поиск материалов',exact:true}),info=before.infos.find(row=>row.text?.trim());
    for(const query of [info.name,String(info.id),info.text.trim().slice(0,20)]){await search.fill(query);assert.ok((await page.locator('.workspaceRowTitle').allTextContents()).includes(info.name));}
    await search.fill('TEST_no_matching_material');assert.equal(await page.locator('.workspaceRowTitle').count(),0);await search.fill('');assert.equal(await page.locator('.workspaceRowTitle').count(),before.infos.length);

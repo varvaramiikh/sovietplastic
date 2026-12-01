@@ -9,6 +9,19 @@ export default function ProfilePasswordFields({ model: $v }: ProfilePasswordFiel
         <p className="siteFlabel spFlabelLayout">Пароль</p>
         <div className="spSepGroup">
           <div className="formField">
+            <label className="spFieldLabelCurrentPassword" htmlFor="p-current-password">
+              Текущий пароль
+            </label>
+            <TextInput
+              className="spFieldCurrentPassword"
+              id="p-current-password"
+              type="password"
+              autoComplete="current-password"
+              value={$v?.currentPassword}
+              onChange={$v?.setCurrentPassword}
+            />
+          </div>
+          <div className="formField">
             <label className="spFieldLabel2" htmlFor="p-pass">
               Новый пароль
             </label>

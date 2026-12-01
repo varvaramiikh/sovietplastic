@@ -1,38 +1,27 @@
-/*
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   :global(.adminWorkspace .adminSide) {
     position: static;
     height: auto;
+    padding: 10px 20px;
+    border-right: 0;
+    border-bottom: 1px solid #dce2ea;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-}
-*/
-
-/*
-@media (max-width: 900px) {
   :global(.adminWorkspace .adminNav) {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
   }
+  :global(.adminWorkspace .aNavGroup) { display: contents; }
+  :global(.adminWorkspace .adminNavh), :global(.adminWorkspace .adminSideCopy) { display: none; }
+  :global(.adminWorkspace .adminNavi) { width: auto; flex: none; white-space: nowrap; }
 }
-*/
 
-/*
-@media (max-width: 560px) {
-  :global(.adminWorkspace .adminNav) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+@media (max-width: 480px) {
+  :global(.adminWorkspace .adminSide) { padding: 8px 12px; }
+  :global(.adminWorkspace .adminNavi) { min-height: 36px; font-size: 14px; }
 }
-*/
-
-/*
-@media (min-width:901px) and (max-width:1024px) {
-  :global(.adminWorkspace .adminSide) { position:static; height:auto; }
-}
-*/
-
-/*
-@media (min-width:901px) and (max-width:1024px) {
-  :global(.adminWorkspace .adminNav) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
-}
-*/

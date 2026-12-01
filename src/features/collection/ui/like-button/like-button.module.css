@@ -3,7 +3,7 @@
   --bookmarkStroke: #252932;
 }
 
-.button.isLiked {
+.button[aria-pressed="true"] {
   --bookmarkFill: #d6b85a;
   --bookmarkStroke: #d6b85a;
 }

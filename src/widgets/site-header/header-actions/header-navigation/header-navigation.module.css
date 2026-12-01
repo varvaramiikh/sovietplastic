@@ -8,18 +8,38 @@
   text-transform: uppercase;
 }
 
-:global(.spNavlinkLayout.spNavlinkLayout) {
+:global(.siteHeaderNavigation .siteHeaderNavLink) {
   position: relative;
   padding: 6px 0;
   color: #252932;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-:global(.spNavlinkLabel.spNavlinkLabel) {
+:global(.siteHeaderNavigation .siteHeaderNavIndicator) {
   position: absolute;
   left: 0;
   right: 0;
   bottom: -3px;
   height: 1px;
   background: #A9B9D2;
+}
+
+@media (max-width: 900px) {
+  :global(.siteHeaderNavigation.siteHeaderNavigation) { gap: 24px; }
+}
+
+@media (min-width: 481px) and (max-width: 600px) {
+  :global(.siteHeaderNavigation.siteHeaderNavigation) { flex-wrap: nowrap; gap: 14px; font-size: 12px; }
+}
+
+@media (max-width: 480px) {
+  :global(.siteHeaderNavigation.siteHeaderNavigation) {
+    grid-area: 2 / 1 / 3 / -1;
+    gap: 28px;
+    border-top: 1px solid #c9d1db;
+    font-size: 12px;
+    letter-spacing: .08em;
+  }
+  :global(.siteHeaderNavigation .navLink) { display: inline-flex; align-items: center; min-height: 44px; }
 }

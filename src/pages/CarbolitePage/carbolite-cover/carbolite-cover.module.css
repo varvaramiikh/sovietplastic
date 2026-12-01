@@ -34,3 +34,13 @@
   height: 220px;
   width: auto;
 }
+
+@media (max-width: 900px) {
+  :global(.spWrapFigure.spWrapFigure) { gap: clamp(8px, 4vw, 36px); }
+  :global(.spWrapFigure img) { max-width: 20%; object-fit: contain; object-position: center bottom; }
+}
+
+@media (max-width: 480px) {
+  :global(.spWrapFigure.spWrapFigure) { height: 320px; padding-bottom: 24px; }
+  :global(.spWrapFigure img) { max-height: 100%; }
+}

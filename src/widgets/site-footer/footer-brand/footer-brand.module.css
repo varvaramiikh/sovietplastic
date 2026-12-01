@@ -21,3 +21,8 @@
 :global(.siteFooterLabel2.siteFooterLabel2) {
   color: #A9B9D2;
 }
+
+@media (max-width: 480px) {
+  :global(.siteFooterImage.siteFooterImage) { height: 36px; }
+  :global(.siteFooterLabel.siteFooterLabel) { font-size: 18px; }
+}

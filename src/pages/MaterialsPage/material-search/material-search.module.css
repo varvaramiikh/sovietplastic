@@ -5,3 +5,22 @@
 :global(.siteMaterialSearch input:focus-visible) { outline:2px solid #A9B9D2; outline-offset:2px; border-color:#4E6488; }
 
 :global(.siteMaterialCount) { margin:0 0 24px; color:#4E6488; font-size:14px; }
+
+@media (min-width: 601px) and (max-width: 1024px) {
+  :global(.materialSearchRow) {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  :global(.materialSearchRow .siteMaterialSearch) {
+    flex: 0 1 340px;
+    min-width: 0;
+    margin: 0;
+  }
+  :global(.materialSearchRow .siteMaterialCount) {
+    margin: 0 0 14px;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+}

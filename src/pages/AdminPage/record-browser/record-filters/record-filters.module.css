@@ -2,6 +2,16 @@
   margin: 28px 0 20px;
 }
 
+@media (forced-colors: none) {
+  :global(.workspaceToolbar select:is(.awToolbarSelect, .awToolbarSelect2)) {
+    appearance: none;
+    padding-right: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231B2A41' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+}
+
 :global(.workspaceSearch) {
   min-width: 240px;
   flex: 1;
@@ -42,20 +52,16 @@
   padding: 0;
 }
 
-/*
 @media (max-width: 560px) {
   :global(.workspaceColumns > div) {
     right: auto;
     left: 0;
   }
 }
-*/
 
-/*
 @media (max-width: 560px) {
   :global(.workspaceSearch) {
     min-width: 0;
     width: 100%;
   }
 }
-*/

@@ -6,7 +6,7 @@ export default function LikeButton({ className = '', pressed = false, onClick }:
   return (
     <CollectionActionButton
       type="button"
-      className={[styles.button, 'collectionAction', pressed && styles.isLiked, className].filter(Boolean).join(' ')}
+      className={[styles.button, 'collectionAction', className].filter(Boolean).join(' ')}
       data-tip="Хочу купить"
       aria-label="Хочу купить"
       aria-pressed={pressed}

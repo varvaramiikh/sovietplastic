@@ -8,7 +8,7 @@ export default function ProfileNameField({ model: $v }: ProfileNameFieldProps) {
       <div className="spDrawerGroup3">
         <div className="formField">
           <label className="spFieldLabel" htmlFor="p-name">
-            Имя
+            Как к вам обращаться?
           </label>
           <TextInput
             className="spFieldPName"

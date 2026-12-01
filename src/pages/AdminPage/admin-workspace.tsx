@@ -4,11 +4,15 @@ import PhotoViewer from './photo-viewer/photo-viewer';
 import WorkspaceHeader from './workspace-header/workspace-header';
 import WorkspaceSidebar from './workspace-sidebar/workspace-sidebar';
 import RecordBrowser from './record-browser/record-browser';
+import AdminOverview from './sections/dash/dash';
 import WorkspaceConfirmation from './workspace-confirmation/workspace-confirmation';
 import { calendarDate, formatArticleDate } from '../../../shared/calendar-date.mjs';
 import { useEffect, useRef, useState } from 'react';
+import { ADMIN_SECTION_ROUTES, type AdminPageSection } from '@/app/routes';
 import { authRequest } from '@/api/auth';
 import { usePageStyles } from '@/shared/lib/use-page-styles';
+import { publicUrl } from '@/shared/lib/urls';
+import Link from '@/shared/ui/link/link';
 import { deleteMaterialFile, uploadMaterialFile } from '@/api/material-files';
 import { signOut } from '@/features/auth/model/auth';
 import { loadServerDb, saveServerDb } from '@/data/serverDb';
@@ -90,13 +94,47 @@ function Field({ title, children }) {
   );
 }
 
-export default function AdminWorkspace() {
+function createEdit(db, section, record) {
+  let draft = record ? copy(record) : { name: '', visible: false };
+  if (section === 'figures')
+    draft = {
+      name: '',
+      kindId: null,
+      authorId: null,
+      originalId: null,
+      factoryName: '',
+      height: '',
+      length: '',
+      sourceText: '',
+      sourceUrl: '',
+      final: false,
+      comment: '',
+      visible: true,
+      ...draft,
+      tagIds: record ? db.figureTags.filter((link) => link.figureId === record.id).map((link) => link.tagId) : [],
+    };
+  if (section === 'infos')
+    draft = { infoDate: calendarDate(new Date()), text: '', sourceText: '', sourceUrl: '', ...draft };
+  if (section === 'authors') draft = { text: '', sourceText: '', sourceUrl: '', ...draft };
+  if (section === 'tags' && !record) draft = { tagText: '' };
+  if (section === 'banners') draft = { name: '', image: '', linkUrl: '', visible: false, sortOrder: 0, ...draft };
+  return { id: record?.id || null, draft, original: JSON.stringify(draft) };
+}
+
+function clearEditUrl() {
+  const url = new URL(window.location.href);
+  if (url.searchParams.has('edit')) {
+    url.searchParams.delete('edit');
+    window.history.replaceState(window.history.state, '', url);
+  }
+}
+
+export default function AdminWorkspace({ section }: { section: AdminPageSection }) {
   usePageStyles(css);
   const [db, setDb] = useState(null),
     [me, setMe] = useState(null),
     [error, setError] = useState('');
-  const [section, setSection] = useState('figures'),
-    [edit, setEdit] = useState(null),
+  const [edit, setEdit] = useState(null),
     [tab, setTab] = useState('main');
   const [q, setQ] = useState(''),
     [page, setPage] = useState(1),
@@ -119,6 +157,7 @@ export default function AdminWorkspace() {
   const [progress, setProgress] = useState(null);
   const writing = useRef(false),
     uploadRequest = useRef(null);
+  const leaving = useRef(false);
   const dirty = edit && JSON.stringify(edit.draft) !== edit.original;
   useEffect(() => {
     try {
@@ -127,7 +166,8 @@ export default function AdminWorkspace() {
   }, [columns]);
   useEffect(() => {
     let current = true;
-    document.title = 'КарболитЪ — админ-панель';
+    document.title = `${section === 'overview' ? 'Обзор' : names[section]} — админ-панель КарболитЪ`;
+    const editId = new URLSearchParams(window.location.search).get('edit');
     (async () => {
       try {
         const { user } = await authRequest('admin');
@@ -135,6 +175,8 @@ export default function AdminWorkspace() {
         if (current) {
           setMe(user);
           setDb(data);
+          const record = section !== 'overview' && editId && data[section].find((row) => String(row.id) === editId);
+          if (record) setEdit(createEdit(data, section, record));
         }
       } catch (e) {
         if (current) setError(e.message);
@@ -144,10 +186,21 @@ export default function AdminWorkspace() {
       current = false;
       uploadRequest.current?.abort();
     };
+  }, [section]);
+  useEffect(() => {
+    const refresh = (event) => {
+      if (event.persisted) {
+        leaving.current = true;
+        window.location.reload();
+      }
+    };
+    window.addEventListener('pageshow', refresh);
+    return () => window.removeEventListener('pageshow', refresh);
   }, []);
   useEffect(() => {
+    if (!dirty && !busy) return;
     const before = (event) => {
-      if (dirty || busy) {
+      if (!leaving.current) {
         event.preventDefault();
         event.returnValue = '';
       }
@@ -167,9 +220,9 @@ export default function AdminWorkspace() {
       });
     else action();
   }
-  function navigate(key) {
+  function navigate() {
     guarded(() => {
-      setSection(key);
+      clearEditUrl();
       setEdit(null);
       setQ('');
       setPage(1);
@@ -180,33 +233,25 @@ export default function AdminWorkspace() {
       setMessage('');
     });
   }
+  function leave(url) {
+    leaving.current = true;
+    window.location.assign(url);
+  }
+  function followSectionLink(event, key) {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    const url = event.currentTarget.href;
+    if (key === section) navigate();
+    else guarded(() => leave(url));
+  }
   function open(key, record = null, targetTab = 'main') {
     guarded(() => {
-      let draft = record ? copy(record) : { name: '', visible: false };
-      if (key === 'figures')
-        draft = {
-          name: '',
-          kindId: null,
-          authorId: null,
-          originalId: null,
-          factoryName: '',
-          height: '',
-          length: '',
-          sourceText: '',
-          sourceUrl: '',
-          final: false,
-          comment: '',
-          visible: true,
-          ...draft,
-          tagIds: record ? db.figureTags.filter((link) => link.figureId === record.id).map((link) => link.tagId) : [],
-        };
-      if (key === 'infos')
-        draft = { infoDate: calendarDate(new Date()), text: '', sourceText: '', sourceUrl: '', ...draft };
-      if (key === 'authors') draft = { text: '', sourceText: '', sourceUrl: '', ...draft };
-      if (key === 'tags' && !record) draft = { tagText: '' };
-      if (key === 'banners') draft = { name: '', image: '', linkUrl: '', visible: false, sortOrder: 0, ...draft };
-      setSection(key);
-      setEdit({ id: record?.id || null, draft, original: JSON.stringify(draft) });
+      if (key !== section) {
+        leave(publicUrl(`${ADMIN_SECTION_ROUTES[key]}?edit=${record.id}`));
+        return;
+      }
+      setEdit(createEdit(db, section, record));
       setTab(targetTab);
       setError('');
       setMessage('');
@@ -289,7 +334,7 @@ export default function AdminWorkspace() {
   function askDelete() {
     if (!edit?.id || section === 'users') return;
     setConfirmation({
-      title: 'Удалить запись?',
+      title: section === 'figures' ? 'Удалить статуэтку?' : 'Удалить запись?',
       text: `«${label(edit.draft)}» будет удалена. Если запись нужна для истории, отключите показ на сайте.`,
       button: 'Удалить',
       action: async () => {
@@ -314,6 +359,7 @@ export default function AdminWorkspace() {
           if (section === 'tags') next.figureTags = next.figureTags.filter((link) => link.tagId !== recordId);
           next[section] = next[section].filter((row) => row.id !== recordId);
           await persist(next, 'Запись удалена');
+          clearEditUrl();
           setEdit(null);
         } catch (e) {
           setError(e.message);
@@ -419,7 +465,7 @@ export default function AdminWorkspace() {
       },
     });
   }
-  function Notes({ rows, userScope = false }) {
+  function Notes({ rows }) {
     return (
       <section className="workspaceNotes">
         <h2 className="awNotesHeading">Заметки пользователей</h2>
@@ -428,9 +474,7 @@ export default function AdminWorkspace() {
           rows.map((note) => (
             <article className="adminCard" key={note.id}>
               <strong className="aCardEmphasis">
-                {userScope
-                  ? label(db.figures.find((figure) => figure.id === note.figureId))
-                  : label(db.users.find((user) => user.id === note.userId))}
+                {label(db.users.find((user) => user.id === note.userId))}
               </strong>
               {[note.comment1, note.comment2, note.comment3].filter(Boolean).map((text, index) => (
                 <p key={index} className="workspaceNoteText">
@@ -460,9 +504,9 @@ export default function AdminWorkspace() {
                 <p className="aGateText" role="alert">
                   {error}
                 </p>
-                <a className="adminBtn" href="/login">
+                <Link className="adminBtn" href="/login">
                   Войти на сайте
-                </a>
+                </Link>
               </>
             )}
           </div>
@@ -479,7 +523,7 @@ export default function AdminWorkspace() {
           .sort((a, b) => Number(b.isMain) - Number(a.isMain) || a.id - b.id)
       : [];
   const attached = edit && section === 'infos' ? db.materialFiles.filter((file) => file.infoId === edit.id) : [];
-  let rows = db[section].filter((row) =>
+  let rows = (section === 'overview' ? [] : db[section]).filter((row) =>
     [row.name, row.tagText, row.email, row.id, ...(section === 'infos' ? [row.text, row.sourceText, row.infoDate] : [])]
       .join(' ')
       .toLocaleLowerCase('ru')
@@ -509,7 +553,12 @@ export default function AdminWorkspace() {
     setPage(1);
   };
   const head = (title, key) => (
-    <th className="adminTh" key={key || title} scope="col">
+    <th
+      className="adminTh"
+      key={key || title}
+      scope="col"
+      aria-sort={key === sort.key ? (sort.direction > 0 ? 'ascending' : 'descending') : undefined}
+    >
       {key ? (
         <button className="adminButton" type="button" onClick={() => chooseSort(key)}>
           {title}
@@ -527,11 +576,17 @@ export default function AdminWorkspace() {
       : db.figures.filter((figure) => figure[section === 'kinds' ? 'kindId' : 'authorId'] === row.id).length;
   return (
     <div className="adminWorkspace">
-      <WorkspaceHeader me={me} signOut={signOut} navigate={navigate} guarded={guarded} setError={setError} />
+      <WorkspaceHeader
+        me={me}
+        signOut={signOut}
+        followSectionLink={followSectionLink}
+        guarded={guarded}
+        setError={setError}
+      />
       <div className="adminApp">
-        <WorkspaceSidebar groups={groups} db={db} section={section} names={names} navigate={navigate} />
+        <WorkspaceSidebar groups={groups} db={db} section={section} names={names} followSectionLink={followSectionLink} />
         <main className="adminMain">
-          {db.migrationRequired && (
+          {section !== 'overview' && db.migrationRequired && (
             <p className="workspaceWarning" role="status">
               Обновление базы ещё не применено. Баннеры, файлы материалов и блокировка пользователей временно
               недоступны.
@@ -553,7 +608,9 @@ export default function AdminWorkspace() {
               {message}
             </p>
           )}
-          {!edit ? (
+          {section === 'overview' ? (
+            <AdminOverview db={db} names={names} singular={singular} />
+          ) : !edit ? (
             <>
               <RecordBrowser
                 busy={busy}

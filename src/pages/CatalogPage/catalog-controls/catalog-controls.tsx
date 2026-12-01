@@ -10,7 +10,7 @@ export default function CatalogControls({ model: $v }: CatalogControlsProps) {
     <>
       <CatalogFilters model={{ kinds: $v?.kinds, tagOpts: $v?.tagOpts }} />
       <div className="spWrapGroup4">
-        <CatalogResultsSummary model={{ foundText: $v?.foundText, hasFilters: $v?.hasFilters, reset: $v?.reset }} />
+        <CatalogSearch model={{ q: $v?.q, setQ: $v?.setQ }} />
         <CatalogSort
           model={{
             sortOpen: $v?.sortOpen,
@@ -21,7 +21,7 @@ export default function CatalogControls({ model: $v }: CatalogControlsProps) {
             sortOptions: $v?.sortOptions,
           }}
         />
-        <CatalogSearch model={{ q: $v?.q, setQ: $v?.setQ }} />
+        <CatalogResultsSummary model={{ foundText: $v?.foundText, hasFilters: $v?.hasFilters, reset: $v?.reset }} />
       </div>{' '}
     </>
   );

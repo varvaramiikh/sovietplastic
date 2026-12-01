@@ -25,7 +25,7 @@
 
 :global(.spWrapTitle.spWrapTitle) {
   margin: 0;
-  font-size: clamp(48px, 7vw, 104px);
+  font-size: var(--page-heading-size, clamp(48px, 7vw, 104px));
   font-weight: 500;
   line-height: 0.85;
   letter-spacing: -0.03em;

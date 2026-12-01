@@ -18,7 +18,7 @@ export default class MainLogic extends WishlistLogic {
       ids[j] = ids[r];
       ids[r] = t;
     }
-    this.state = { picks: ids.slice(0, 8), slide: 0 };
+    this.state = { picks: ids.slice(0, 9), slide: 0 };
   }
   componentDidMount() {
     this.spInit();
@@ -54,24 +54,6 @@ export default class MainLogic extends WishlistLogic {
     if (fromDb) return fromDb;
     return demoMainFigures();
   }
-  fmtDate(iso) {
-    var m = [
-      'января',
-      'февраля',
-      'марта',
-      'апреля',
-      'мая',
-      'июня',
-      'июля',
-      'августа',
-      'сентября',
-      'октября',
-      'ноября',
-      'декабря',
-    ];
-    var p = iso.split('-');
-    return parseInt(p[2], 10) + ' ' + m[parseInt(p[1], 10) - 1] + ' ' + p[0];
-  }
   renderVals() {
     var self = this;
     var all = this.spItems();
@@ -105,7 +87,6 @@ export default class MainLogic extends WishlistLogic {
       NEWS = (readServerDb()?.banners || []).map((banner) => ({
         isBanner: true,
         iso: String(banner.modifyDate || banner.createDate).slice(0, 10),
-        label: 'КарболитЪ',
         title: banner.name,
         cta: banner.linkUrl ? 'Подробнее' : '',
         href: banner.linkUrl || '#top',
@@ -126,14 +107,14 @@ export default class MainLogic extends WishlistLogic {
         })[0];
       })
       .filter(Boolean);
-    if (pickIt.length < Math.min(8, all.length))
+    if (pickIt.length < Math.min(9, all.length))
       pickIt = pickIt
         .concat(
           all.filter(function (x) {
             return pickIt.indexOf(x) < 0;
           }),
         )
-        .slice(0, 8);
+        .slice(0, 9);
     var picks = pickIt.map(function (it) {
       return Object.assign(
         {},
@@ -157,7 +138,6 @@ export default class MainLogic extends WishlistLogic {
       },
       news: NEWS.map(function (n, k) {
         return Object.assign({}, n, {
-          date: self.fmtDate(n.iso),
           num: k + 1,
           dotCls: k === cur ? 'isCurrentSlide' : '',
           current: k === cur ? 'true' : 'false',

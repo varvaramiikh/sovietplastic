@@ -12,23 +12,17 @@
 
 :global(.sitePageSummary) { flex-basis: 100%; text-align: center; margin-top: 8px; font-size: 13px; color: #4e6488; }
 
-/*
 @media (max-width:600px) {
   :global(.sitePagination) { column-gap: 4px !important; }
 }
-*/
 
-/*
 @media (max-width:600px) {
   :global(.sitePagination .sitePage) { min-width: 32px; padding: 0 6px; }
 }
-*/
 
-/*
 @media (max-width:480px) {
   :global(.sitePagination) { gap:4px !important; }
 }
-*/
 
 :global(.spPaginationLayout.spPaginationLayout) {
   margin-top: 64px;

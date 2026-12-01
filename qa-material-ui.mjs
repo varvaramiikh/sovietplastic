@@ -55,7 +55,7 @@ try {
   await p.locator('#f-pass').fill(pass);
   await p.locator('form button[type=submit]').click();
   await p.waitForURL('**/account');
-  await p.goto(BASE + '/admin');
+  await p.goto(BASE + '/admin/figures');
   await p.waitForSelector('.workspaceToolbar');
   await p
     .locator('.adminNavi')

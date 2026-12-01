@@ -14,29 +14,23 @@ nav[aria-label="Навигационная цепочка"]{text-transform:upper
 html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
 a{color:#252932;text-decoration:none}a:hover{color:#3E5A88}
 .siteTwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:64px}
-/*
 @media (max-width:900px){
 .pageContainer{padding-left:20px !important;padding-right:20px !important}
 .siteSplit,.siteSplitR,.siteTwo{grid-template-columns:minmax(0,1fr);gap:32px}
 .siteGap{display:none}
 }
-*/
 
 
 
-/*
 @media (min-width:901px) and (max-width:1279px) {
   .siteSplit, .siteSplitR { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:32px; }
   .siteGap { display:none; }
 }
-*/
-/*
 @media (max-width:767px) {
   .siteSplit, .siteSplitR, .siteTwo, .sitePair { grid-template-columns:minmax(0,1fr); gap:24px; }
   .siteGap { display:none; }
   .pageContainer p { font-size:17px !important; line-height:1.65 !important; }
 }
-*/
 
 .carboliteGroup.carboliteGroup {
   font-family: 'Onest', system-ui, sans-serif;
@@ -53,9 +47,13 @@ a{color:#252932;text-decoration:none}a:hover{color:#3E5A88}
 }
 
 .carboliteGroup2.carboliteGroup2 {
-  margin: 88px 48px 0;
+  margin: 88px var(--page-gutter) 0;
   height: 1px;
   background: #DCE2EA;
+}
+
+@media (max-width: 480px) {
+  .carboliteGroup2.carboliteGroup2 { margin-top: 56px; }
 }
 
 .carboliteGroup3.carboliteGroup3 {

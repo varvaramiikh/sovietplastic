@@ -38,13 +38,15 @@ export default function RecentMaterials({ model: $v }: RecentMaterialsProps) {
                     />{' '}
                   </figure>
                 </Link>{' '}
-                <p className="kNewsText">{p?.date}</p>
-                <h3 className="kNewsSubheading">
-                  <Link className="kNewsLink2" href={__href(p?.href)}>
-                    {p?.title}
-                  </Link>
-                </h3>
-                <p className="kNewsText2">{p?.text}</p>
+                <div className="kNewsContent">
+                  <p className="kNewsText">{p?.date}</p>
+                  <h3 className="kNewsSubheading">
+                    <Link className="kNewsLink2" href={__href(p?.href)}>
+                      {p?.title}
+                    </Link>
+                  </h3>
+                  <p className="kNewsText2">{p?.text}</p>
+                </div>
               </article>
             </Fragment>
           ))}{' '}

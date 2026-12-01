@@ -25,3 +25,8 @@
   line-height: 18px;
   color: #A9B9D2;
 }
+
+@media (max-width: 480px) {
+  :global(.siteFooterLayout.siteFooterLayout) { padding-block: 32px 20px; }
+  :global(.siteFooterText.siteFooterText) { font-size: 12px; }
+}

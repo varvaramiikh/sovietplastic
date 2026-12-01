@@ -6,23 +6,21 @@
 
 :global(.siteX:hover){background:#F8FAFD}
 
-/*
 @media (max-width:900px) {
   :global(.siteDrawer){padding:28px 20px}
 }
-*/
 
-/*
 @media (max-width:767px) {
   :global(.siteDrawer) { padding:28px 20px; }
 }
-*/
 
-/*
 @media (max-width:767px) {
   :global(.siteDrawer fieldset > div) { flex-wrap:wrap; }
 }
-*/
+
+@media (max-width:480px) {
+  :global(.siteDrawer) { padding: 24px 20px; }
+}
 
 :global(.spDrawerFieldset.spDrawerFieldset) {
   border: 0;

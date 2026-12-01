@@ -4,17 +4,13 @@
 
 :global(.sitePair){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 
-/*
 @media (max-width:900px) {
   :global(.sitePair){grid-template-columns:minmax(0,1fr)}
 }
-*/
 
-/*
 @media (max-width:767px) {
   :global(.sitePair figure) { min-width:0; }
 }
-*/
 
 :global(.spWrapLayout5.spWrapLayout5) {
   padding: 88px 48px 0;
@@ -30,7 +26,7 @@
 
 :global(.spWrapHeading.spWrapHeading) {
   margin: 0;
-  font-size: clamp(40px, 4.7vw, 68px);
+  font-size: var(--section-heading-size, clamp(40px, 4.7vw, 68px));
   font-weight: 500;
   line-height: 0.9;
   letter-spacing: -0.02em;

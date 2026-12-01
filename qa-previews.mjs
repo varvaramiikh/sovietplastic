@@ -16,7 +16,7 @@ try{
  const login=await context.request.post(BASE+'/api/auth/login',{data:{email:process.env.QA_ADMIN_EMAIL || 'admin@karbolit.local',password:process.env.QA_ADMIN_PASSWORD || 'admin1234'}});assert.equal(login.status(),200);
  const before=(await(await context.request.get(BASE+'/api/admin/data')).json()).db;
  const figure=before.figures.find(f=>f.visible && f.authorId && f.height) || before.figures.find(f=>f.visible && f.authorId);
- await p.goto(BASE+'/admin');await p.locator('.workspaceToolbar').waitFor();
+ await p.goto(BASE+'/admin/figures');await p.locator('.workspaceToolbar').waitFor();
  await test('Existing database characteristics appear on public figure page',async()=>{
   const publicPage=await context.newPage();try{
    await publicPage.goto(BASE+'/figurine?id='+figure.id);await publicPage.locator('h1').waitFor();

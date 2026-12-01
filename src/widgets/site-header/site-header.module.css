@@ -18,3 +18,18 @@
   padding-bottom: 14px;
   border-bottom: 1px solid #C9D1DB;
 }
+
+@media (min-width: 481px) and (max-width: 600px) {
+  :global(.siteHeaderGroup.siteHeaderGroup) { flex-wrap: nowrap; gap: 12px; }
+}
+
+@media (max-width: 480px) {
+  :global(.siteHeaderLayout.siteHeaderLayout) { padding-top: 12px; }
+  :global(.siteHeaderGroup.siteHeaderGroup) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}

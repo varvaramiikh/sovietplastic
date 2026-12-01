@@ -18,6 +18,7 @@ export default class AccountLogic extends DCLogic {
       tab: 'want',
       edit: null,
       draft: {},
+      currentPassword: '',
       pass: '',
       pass2: '',
       error: '',
@@ -96,6 +97,7 @@ export default class AccountLogic extends DCLogic {
       this.setState({
         edit: false,
         draft: {},
+        currentPassword: '',
         pass: '',
         pass2: '',
         error: '',
@@ -301,12 +303,12 @@ export default class AccountLogic extends DCLogic {
       openEdit: function () {
         if (self._profileSaving) return;
         self._avatarReadToken = (self._avatarReadToken || 0) + 1;
-        self.setState({ edit: true, draft: {}, pass: '', pass2: '', error: '', avatarLoading: false, toast: '' });
+        self.setState({ edit: true, draft: {}, currentPassword: '', pass: '', pass2: '', error: '', avatarLoading: false, toast: '' });
       },
       closeEdit: function () {
         if (self._profileSaving) return;
         self._avatarReadToken = (self._avatarReadToken || 0) + 1;
-        self.setState({ edit: false, draft: {}, pass: '', pass2: '', error: '', avatarLoading: false });
+        self.setState({ edit: false, draft: {}, currentPassword: '', pass: '', pass2: '', error: '', avatarLoading: false });
       },
       editOpen: editOpen,
       saving: st.saving,
@@ -328,6 +330,10 @@ export default class AccountLogic extends DCLogic {
         self._avatarReadToken = (self._avatarReadToken || 0) + 1;
         self.setState({ avatarLoading: false, draft: Object.assign({}, self.state.draft, { avatar: '' }) });
       },
+      currentPassword: st.currentPassword,
+      setCurrentPassword: function (e) {
+        self.setState({ currentPassword: e.target.value, error: '' });
+      },
       pass: st.pass,
       pass2: st.pass2,
       setPass: function (e) {
@@ -341,9 +347,14 @@ export default class AccountLogic extends DCLogic {
       save: async function () {
         if (self._profileSaving || self.state.avatarLoading) return;
         const profile = { name: String(d.name || '').trim() };
+        const changingPassword = !isStaticDemo && Boolean(st.pass || st.pass2);
         let error = '';
         if (!profile.name || profile.name.length > 100) error = 'Имя должно содержать от 1 до 100 символов.';
-        else if (st.pass || st.pass2) error = 'Для смены пароля используйте «Забыли пароль?» на странице входа.';
+        else if (changingPassword) {
+          if (!st.currentPassword) error = 'Введите текущий пароль.';
+          else if (st.pass.length < 8 || st.pass.length > 128) error = 'Новый пароль должен содержать от 8 до 128 символов.';
+          else if (st.pass !== st.pass2) error = 'Новые пароли не совпадают.';
+        }
         if (error) {
           self.setState({ error });
           return;
@@ -361,14 +372,15 @@ export default class AccountLogic extends DCLogic {
           } else {
             if (Object.prototype.hasOwnProperty.call(self.state.draft, 'avatar'))
               profile.avatar = self.state.draft.avatar;
-            const { user } = await authRequest('profile', { ...profile, ownerId: savingOwner });
+            const passwordChange = changingPassword ? { currentPassword: st.currentPassword, newPassword: st.pass } : {};
+            const { user } = await authRequest('profile', { ...profile, ...passwordChange, ownerId: savingOwner });
             if (self._spOwner !== savingOwner || self._profileSaveToken !== saveToken) return;
             cacheUser(user);
             window.dispatchEvent(new Event('storage'));
             self.setState({ prof: user });
           }
-          self.setState({ edit: false, draft: {}, pass: '', pass2: '' });
-          self.flash('Профиль обновлён');
+          self.setState({ edit: false, draft: {}, currentPassword: '', pass: '', pass2: '' });
+          self.flash(changingPassword ? 'Пароль изменён' : 'Профиль обновлён');
         } catch (e) {
           if (self._profileSaveToken === saveToken)
             self.setState({ error: e.message || 'Не удалось сохранить профиль. Попробуйте ещё раз.' });

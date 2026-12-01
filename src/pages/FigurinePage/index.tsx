@@ -32,26 +32,16 @@ function View({ $v }: { $v: any }) {
       <div className="figurineGroup2" id="top">
         <SiteHeader current="catalog" />
         <main className="figurineContent">
-          <section className="pageContainer spWrapLayout2">
+          <div className="pageContainer figurinePath">
             <FigurineBreadcrumbs model={{ item: $v?.item }} />
-            <div className="siteTop spTopLayout">
-              <PhotoGallery
-                model={{
-                  view: $v?.view,
-                  item: $v?.item,
-                  viewAlt: $v?.viewAlt,
-                  itemMark: $v?.itemMark,
-                  hasMultipleViews: $v?.hasMultipleViews,
-                  viewNo: $v?.viewNo,
-                  viewCount: $v?.viewCount,
-                  prevView: $v?.prevView,
-                  nextView: $v?.nextView,
-                  views: $v?.views,
-                }}
-              />
-              <FigurineDetails model={{ item: $v?.item, specs: $v?.specs, tags: $v?.tags, itemPlan: $v?.itemPlan }} />
-            </div>
-          </section>
+          </div>
+          <PhotoGallery
+            key={$v.item.id}
+            model={{ photos: $v?.photos, itemMark: $v?.itemMark }}
+          />
+          <div className="pageContainer figurineDescription">
+            <FigurineDetails model={{ item: $v?.item, specs: $v?.specs, tags: $v?.tags, itemPlan: $v?.itemPlan }} />
+          </div>
           <RelatedFigurines model={{ others: $v?.others }} />
         </main>{' '}
         <FigurineInformationDialog

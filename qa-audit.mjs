@@ -60,7 +60,7 @@ async function save(data) {
 }
 async function nav(p, path) {
   await p.goto(BASE + path);
-  if (path.split('?')[0] === '/admin') await p.locator('.workspaceToolbar, .adminGate [role=alert]').first().waitFor();
+  if (path.split('?')[0] === '/admin') await p.locator('#admin-recent-heading, .adminGate [role=alert]').first().waitFor();
   else await p.locator('main,h1').first().waitFor();
 }
 async function shot(p, name) {
@@ -334,15 +334,18 @@ try {
   });
   await test('PUB-09', async () => {
     await nav(g, '/figurine?id=1');
-    await g.waitForTimeout(400);
-    const before = await g.locator('.photoThumbnails button[aria-pressed=true]').count();
+    const counter = g.locator('.spGalleryStageLabel');
+    await counter.waitFor();
+    assert.equal(await counter.textContent(), '1');
     await g.getByRole('button', { name: 'Следующий ракурс' }).click();
-    await g.waitForTimeout(700);
-    assert.match(await g.locator('main').innerText(), /2\s*\/\s*6/);
+    await g.waitForFunction(() => document.querySelector('.spGalleryStageLabel')?.textContent === '2');
+    await g.locator('.gallerySlide').nth(1).click();
+    await g.getByRole('dialog', { name: 'Фото статуэтки' }).waitFor();
+    await g.getByRole('button', { name: 'Увеличить в 2 раза' }).click();
+    assert.equal(await g.getByRole('button', { name: 'Показать целиком' }).count(), 1);
+    await g.keyboard.press('Escape');
     await g.getByRole('button', { name: 'Предыдущий ракурс' }).click();
-    await g.waitForTimeout(450);
-    assert.match(await g.locator('main').innerText(), /1\s*\/\s*6/);
-    return { before };
+    await g.waitForFunction(() => document.querySelector('.spGalleryStageLabel')?.textContent === '1');
   });
   await test('PUB-10', async () => {
     await nav(g, '/catalog');
@@ -410,8 +413,8 @@ try {
     await a.locator('header button[aria-haspopup=menu]').click();
     assert.ok(await a.getByRole('menuitem', { name: 'Админка' }).isVisible());
     await a.getByRole('menuitem', { name: 'Админка' }).click();
-    await a.waitForSelector('.workspaceToolbar');
-    assert.equal(await a.locator('.adminNavi').count(), 7);
+    await a.getByRole('heading', { name: 'Обзор', exact: true }).waitFor();
+    assert.equal(await a.locator('.adminNavi').count(), 8);
     assert.equal(await a.getByText(/экспорт/i).count(), 0);
     await shot(a, 'admin-desktop');
   });
@@ -716,7 +719,6 @@ try {
   });
   await test('NET-02', async () => {
     await nav(a, '/admin');
-    await a.waitForSelector('.workspaceToolbar');
     await section(a, 'Метки');
     await openRow(a, prefix + '_tag');
     await a.getByLabel('Название *', { exact: true }).fill(prefix + '_network_draft');
@@ -773,7 +775,6 @@ try {
   await test('UI-ADMIN-MOBILE', async () => {
     await a.setViewportSize({ width: 390, height: 844 });
     await nav(a, '/admin');
-    await a.waitForSelector('.workspaceToolbar');
     await shot(a, 'admin-mobile');
     const layout = await a.evaluate(() => ({
       viewport: innerWidth,

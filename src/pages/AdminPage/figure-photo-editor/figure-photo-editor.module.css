@@ -42,8 +42,6 @@
   font-size: 12px;
 }
 
-/*
 @media (max-width:767px) {
   :global(.workspacePhotoGrid) { grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); }
 }
-*/

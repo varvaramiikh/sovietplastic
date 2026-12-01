@@ -24,7 +24,7 @@ try {
    if(width===320)await page.screenshot({path:`.qa-tools/reports/qa-responsive/${name}-320.png`,fullPage:true,animations:'disabled'});
   }
  }
- await page.goto(base+'/admin'); await page.locator('.workspaceToolbar').waitFor(); await check('admin-list');
+ await page.goto(base+'/admin/figures'); await page.locator('.workspaceToolbar').waitFor(); await check('admin-list');
  await page.getByRole('button',{name:/Добавить/}).first().click(); await page.locator('.workspaceField').first().waitFor(); await check('admin-form');
  await page.goto(base+'/account'); await page.getByRole('button',{name:'Редактировать профиль',exact:true}).click(); await page.locator('.siteDrawer').waitFor(); await check('profile-drawer');
  await page.unroute(url => url.pathname.startsWith('/api/'));

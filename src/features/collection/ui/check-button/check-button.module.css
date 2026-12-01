@@ -4,7 +4,7 @@
   --tickStroke: #252932;
 }
 
-.button.isCollected {
+.button[aria-pressed="true"] {
   --checkFill: #7d9584;
   --checkStroke: #7d9584;
   --tickStroke: #fff;

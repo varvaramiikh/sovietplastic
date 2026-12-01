@@ -14,6 +14,8 @@ export interface ProfileEditorProps {
     | 'dropAvatar'
     | 'draft'
     | 'setName'
+    | 'currentPassword'
+    | 'setCurrentPassword'
     | 'pass'
     | 'setPass'
     | 'pass2'

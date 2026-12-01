@@ -134,7 +134,7 @@ export default function RecordEditor({
             label={label}
             open={open}
           />
-          <UserEditor section={section} edit={edit} draft={draft} patch={patch} db={db} me={me} Notes={Notes} />
+          {section === 'users' && <UserEditor edit={edit} draft={draft} patch={patch} db={db} me={me} thumb={thumb} />}
           <BannerEditor
             setBusy={setBusy}
             section={section}
@@ -154,7 +154,7 @@ export default function RecordEditor({
         )}
         {edit.id && section !== 'users' && (
           <button type="button" className="adminGhost adminDanger" disabled={busy} onClick={askDelete}>
-            Удалить {singular[section].toLowerCase()}
+            Удалить {section === 'figures' ? 'статуэтку' : singular[section].toLowerCase()}
           </button>
         )}
       </form>

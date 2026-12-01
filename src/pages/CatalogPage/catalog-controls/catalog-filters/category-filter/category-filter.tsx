@@ -14,7 +14,7 @@ export default function CategoryFilter({ model: $v }: CategoryFilterProps) {
           <span className="siteFlabel" id="f-kind">
             Категория
           </span>{' '}
-          <div className="siteChips" role="group" aria-labelledby="f-kind">
+        <div className="siteChips categoryChips" role="group" aria-labelledby="f-kind">
             {' '}
             {($v?.kinds || []).map((o, $index) => (
               <Fragment key={$index}>

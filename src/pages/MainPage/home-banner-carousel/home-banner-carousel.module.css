@@ -8,9 +8,9 @@
 
 :global(.homeZone:active){transform:none}
 
-:global(.homeZoneL){left:0;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M34 20H6M15 11l-9 9 9 9' fill='none' stroke='%231B2A41' stroke-width='2.2'/%3E%3C/svg%3E") 20 20, w-resize}
+:global(.homeZoneL){left:0;cursor:url("/images/icons/carousel-left-cursor.svg") 20 20, w-resize}
 
-:global(.homeZoneR){right:0;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M6 20h28M25 11l9 9-9 9' fill='none' stroke='%231B2A41' stroke-width='2.2'/%3E%3C/svg%3E") 20 20, e-resize}
+:global(.homeZoneR){right:0;cursor:url("/images/icons/carousel-right-cursor.svg") 20 20, e-resize}
 
 :global(.homeDots){position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;display:flex;gap:8px}
 
@@ -18,23 +18,17 @@
 
 :global(.homeDot:hover){background:#A9B9D2}
 
-/*
 @media (max-width:900px) {
   :global(.homeCarousel){flex:none;height:300px}
 }
-*/
 
-/*
-@media (min-width:768px) and (max-width:1024px) {
+@media (min-width:901px) and (max-width:1024px) {
   :global(.homeCarousel) { height: 320px; }
 }
-*/
 
-/*
-@media (max-width:767px) {
-  :global(.homeCarousel) { height: 350px; min-height: 0; }
+@media (max-width:480px) {
+  :global(.homeCarousel) { height: 280px; min-height: 0; }
 }
-*/
 
 :global(.kWrapLayout.kWrapLayout) {
   margin-top: 16px;

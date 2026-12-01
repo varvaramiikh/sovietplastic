@@ -9,30 +9,22 @@
 :global(.rowTitle), .root :global(p) { overflow-wrap:anywhere; }
 .root:global(:hover){color:#252932}
 .root:global(:hover .rowTitle){color:#3E5A88}
-/*
 @media (max-width:900px){
-.root{grid-template-columns:minmax(0,1fr);gap:20px}
 :global(.siteRowArrow){display:none}
 }
-*/
-/*
 @media (min-width:901px) and (max-width:1279px) {
   .root { grid-template-columns:minmax(0,280px) minmax(0,1fr); gap:28px; }
 }
-*/
-/*
-@media (min-width:768px) and (max-width:900px) {
-  .root { grid-template-columns:minmax(0,240px) minmax(0,1fr); gap:24px; }
+@media (min-width: 601px) and (max-width: 1024px) {
+  .root { grid-template-columns: minmax(0, min(36%, 260px)) minmax(0, 1fr); gap: clamp(16px, 3vw, 28px); }
+  .root :global(.materialCardFigure.materialCardFigure) { aspect-ratio: 4 / 3; height: auto; }
 }
-*/
-/*
-@media (max-width:767px) {
-  .root { grid-template-columns:100px minmax(0,1fr); gap:16px; padding:24px 0; align-items:start; }
-  .root :global(figure) { height:130px !important; }
-  .root :global(.rowTitle) { font-size:20px !important; line-height:1.2 !important; }
+@media (max-width:600px) {
+  .root { grid-template-columns: minmax(0, 1fr); gap:16px; padding:24px 0; align-items:start; }
+  .root :global(.materialCardFigure.materialCardFigure) { height:200px; }
+  .root :global(.rowTitle) { font-size:22px !important; line-height:28px !important; }
   .root :global(p) { font-size:15px !important; line-height:1.5 !important; }
 }
-*/
 
 :global(.materialCardFigure.materialCardFigure) {
   margin: 0; height: 230px; background: #DBE2EA; display: flex; align-items: flex-end; justify-content: center; gap: 24px; overflow: hidden;

@@ -21,6 +21,20 @@
 .root:global(:focus-within) {
   opacity: 1;
 }
+
+.root.details {
+  position: static;
+  margin: 8px 0 0;
+  background: #f8fafd;
+  opacity: 1;
+}
+
+.details dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 :global(.sitePlanF) {
   display: flex;
   flex-direction: column;
@@ -87,4 +101,20 @@
 }
 :global(.sitePlanPrice input) {
   text-align: right;
+}
+
+@media (max-width: 480px) {
+  :global(.figureCardMedia) .root {
+    position: static;
+    margin-top: 6px;
+    padding: 7px;
+  }
+  :global(.figureCardMedia .sitePlanPrice) { flex-direction: column; align-items: stretch; gap: 4px; }
+  :global(.figureCardMedia .sitePlanPrice .sitePlanIn) { flex: auto; width: auto; }
+  :global(.figureCardMedia .sitePlanL) { font-size: 9px; letter-spacing: .05em; }
+  :global(.figureCardMedia) .root input { font-size: 14px; text-align: left; }
+}
+
+@media (hover: none) {
+  .root { opacity: 1; }
 }

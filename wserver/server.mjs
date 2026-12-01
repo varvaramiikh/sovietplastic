@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { isIP } from 'node:net';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { avatarBytes, validateAvatar } from './profile-avatar.mjs';
@@ -17,6 +18,25 @@ const verify = (password, stored) => { if (typeof stored !== 'string' || !/^[a-f
 const publicUser = ({ id, name, email, isAdmin, avatar }) => ({ id, name, email, isAdmin: !!isAdmin, avatar: avatar || '' });
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
 const sessions = new Map(), codes = new Map(), grants = new Map(), limits = new Map();
+const trustLocalProxy = process.env.TRUST_LOCAL_PROXY === 'true';
+function clientIp(req) {
+  const address = req.socket.remoteAddress;
+  const forwarded = req.headers['x-real-ip'];
+  if (trustLocalProxy && address === '127.0.0.1' && typeof forwarded === 'string' && isIP(forwarded)) {
+    return forwarded;
+  }
+  return address;
+}
+
+function checkAuthRate(key) {
+  const now = Date.now();
+  let limit = limits.get(key);
+  if (!limit || limit.expires <= now) {
+    limit = { count: 0, expires: now + 600000 };
+    limits.set(key, limit);
+  }
+  if (++limit.count > 60) fail(429, 'Слишком много запросов. Попробуйте через 10 минут.');
+}
 const configured = () => !!(process.env.SMTP_USER && process.env.SMTP_PASS);
 export const mail = nodemailer.createTransport({ host: process.env.SMTP_HOST || 'smtp.yandex.ru', port: Number(process.env.SMTP_PORT || 465), secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }, connectionTimeout: 10000, socketTimeout: 15000 });
 const cookie = token => `sp_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800${process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`;
@@ -112,13 +132,28 @@ export const server = createServer(async (req, res) => {
       let body;
       try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { fail(400, 'Некорректные данные.'); }
       if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'Некорректные данные профиля.');
-      const allowed = ['name', 'avatar', 'ownerId'];
+      const allowed = ['name', 'avatar', 'ownerId', 'currentPassword', 'newPassword'];
       if ('ownerId' in body && String(body.ownerId) !== String(user.id)) fail(403, 'Аккаунт изменился. Обновите страницу перед сохранением.');
       if (Object.keys(body).some(key => !allowed.includes(key))) fail(400, 'Можно менять только поля собственного профиля.');
       const name = typeof body.name === 'string' ? body.name.trim() : '';
       if (!name || name.length > 100) fail(400, 'Имя должно содержать от 1 до 100 символов.');
       validateAvatar(body.avatar);
-      const updated = await userStore.updateProfile(user.id, { name, avatar: body.avatar });
+      let passwordChange;
+      if ('currentPassword' in body || 'newPassword' in body) {
+        if (typeof body.currentPassword !== 'string' || !body.currentPassword)
+          fail(400, 'Введите текущий пароль.');
+        if (typeof body.newPassword !== 'string' || body.newPassword.length < 8 || body.newPassword.length > 128)
+          fail(400, 'Новый пароль должен содержать от 8 до 128 символов.');
+        checkAuthRate(clientIp(req));
+        if (body.currentPassword.length > 128 || !verify(body.currentPassword, user.password))
+          fail(400, 'Текущий пароль введён неверно.');
+        passwordChange = { previous: user.password, next: hash(body.newPassword) };
+      }
+      const updated = await userStore.updateProfile(user.id, { name, avatar: body.avatar, passwordChange });
+      if (passwordChange) {
+        const session = sessions.get(digest(tokenFrom(req) || ''));
+        if (session) session.passwordDigest = digest(updated.password);
+      }
       return reply(200, { user: publicUser(updated) });
     }
     if(req.method === 'GET' && (path === '/api/auth/me' || path === '/api/auth/admin')) {
@@ -128,10 +163,7 @@ export const server = createServer(async (req, res) => {
       return reply(200, { user: publicUser(user) });
     }
     if(req.method !== 'POST') fail(404, 'Адрес не найден.');
-    const key = req.socket.remoteAddress;
-    const limit = limits.get(key) || { count: 0, expires: Date.now() + 600000 };
-    if(limit.expires < Date.now()) { limit.count = 0; limit.expires = Date.now() + 600000; }
-    limits.set(key, limit); if(++limit.count > 60) fail(429, 'Слишком много запросов. Попробуйте через 10 минут.');
+    checkAuthRate(clientIp(req));
     let raw = ''; for await (const chunk of req) { raw += chunk; if(Buffer.byteLength(raw) > 16384) fail(413, 'Слишком большой запрос.'); }
     let body; try { body = JSON.parse(raw || '{}'); } catch { fail(400, 'Некорректные данные.'); }
     if(path === '/api/auth/logout') { sessions.delete(digest(tokenFrom(req) || '')); return reply(200, {}, { 'Set-Cookie': 'sp_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0' }); }
@@ -182,7 +214,11 @@ export const server = createServer(async (req, res) => {
       if(password.length < 8 || password.length > 128) fail(400, 'Пароль должен содержать от 8 до 128 символов.');
       if (grant.busy || grants.get(grantKey) !== grant) fail(400, 'Подтверждение уже используется.');
       grant.busy = true;
-      try { await userStore.setPassword(user.id, hash(password)); grants.delete(grantKey); }
+      try {
+        if (!(await userStore.setPassword(user.id, hash(password), user.password)))
+          fail(400, 'Подтверждение устарело. Запросите новый код.');
+        grants.delete(grantKey);
+      }
       finally { grant.busy = false; }
       for(const [token, session] of sessions) if(session.userId === user.id) sessions.delete(token);
       return reply(200, { message: 'Пароль изменён. Войдите с новым паролем.' });

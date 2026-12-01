@@ -1,28 +1,24 @@
-:global(.siteGrid){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+:global(.accountGroup .siteGrid){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
 
-/*
-@media (max-width:900px) {
-  :global(.siteGrid){grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}
+@media (min-width: 901px) and (max-width: 1279px) {
+  :global(.accountGroup .siteGrid) { gap: 24px; }
 }
-*/
 
-/*
-@media (min-width:1025px) and (max-width:1279px) {
-  :global(.siteGrid) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+@media (max-width: 1024px) {
+  :global(.accountGroup .siteGrid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-*/
 
-/*
-@media (max-width:1024px) {
-  :global(.siteGrid) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+@media (max-width: 900px) {
+  :global(.accountGroup .siteGrid) { gap: 20px 16px; }
 }
-*/
 
-/*
-@media (max-width:480px) {
-  :global(.siteGrid) { grid-template-columns:minmax(0,1fr); }
+@media (max-width: 600px) {
+  :global(.accountGroup .siteGrid) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
 }
-*/
+
+@media (max-width: 480px) {
+  :global(.accountGroup .siteGrid) { gap: 20px 12px; }
+}
 
 :global(.spWrapGroup5.spWrapGroup5) {
   margin-top: 40px;

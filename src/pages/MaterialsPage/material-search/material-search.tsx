@@ -3,7 +3,7 @@ import './material-search.module.css';
 
 export default function MaterialSearch({ model: $v }: MaterialSearchProps) {
   return (
-    <>
+    <div className="materialSearchRow">
       <label className="siteMaterialSearch">
         <span className="spMaterialSearchLabel">Поиск материалов</span>
         <input
@@ -18,6 +18,6 @@ export default function MaterialSearch({ model: $v }: MaterialSearchProps) {
       <p role="status" className="siteMaterialCount">
         Найдено материалов: {$v?.count || 0}
       </p>
-    </>
+    </div>
   );
 }

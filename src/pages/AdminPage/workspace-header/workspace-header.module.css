@@ -3,37 +3,30 @@
   font-size: 14px;
 }
 
-/*
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   :global(.workspaceTopActions) {
     gap: 12px;
   }
+  :global(.workspaceTopActions .awTopActionsLabel) { display: none; }
 }
-*/
 
-/*
 @media (max-width: 900px) {
   :global(.workspaceTopbar .adminToplink) {
     font-size: 12px;
   }
 }
-*/
 
-/*
 @media (max-width: 560px) {
   :global(.adminWorkspace .adminTopbar) {
     height: auto;
     min-height: 64px;
-    padding: 14px 20px;
+    padding: 10px 16px;
     flex-wrap: wrap;
   }
 }
-*/
 
-/*
 @media (max-width: 560px) {
   :global(.workspaceTopActions) {
     font-size: 12px;
   }
 }
-*/
