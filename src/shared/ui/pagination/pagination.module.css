@@ -2,6 +2,14 @@
 
 :global(.sitePage:hover){background:#F8FAFD}
 
+:global(.sitePage[aria-current='page']), :global(.sitePage[aria-current='page']:hover) {
+  border-color: #1b2a41;
+  background: #1b2a41;
+  color: #fff;
+}
+
+:global(.sitePage .pageArrowIcon) { width: 14px; height: 12px; }
+
 :global(.sitePage:disabled){color:#A9B4C2;cursor:default;border-color:transparent;background:transparent}
 
 :global(.sitePagination .sitePage) { flex: 0 0 auto; border-radius: 6px; }

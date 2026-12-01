@@ -1,7 +1,7 @@
 export interface RecordPaginationProps {
-  currentPage: any;
-  pageCount: any;
-  setPage: any;
-  per: any;
-  setPer: any;
+  currentPage: number;
+  pageCount: number;
+  setPage: (page: number) => void;
+  per: number;
+  setPer: (size: number) => void;
 }

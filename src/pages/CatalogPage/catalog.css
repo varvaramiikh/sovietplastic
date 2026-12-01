@@ -16,8 +16,6 @@ a{color:#252932;text-decoration:none}a:hover{color:#3E5A88}
 @keyframes sitePop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 nav[aria-label="Навигационная цепочка"]{text-transform:uppercase;letter-spacing:.14em;font-size:12px!important;font-weight:500}
 html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
-.isCurrentPage{border-color:#1B2A41;background:#1B2A41;color:#FFFFFF}
-.isCurrentPage:hover{background:#1B2A41}
 .isSelectedOption{color:#1B2A41;font-weight:500;background:#F8FAFD}
 .siteFrow{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start}
 .siteFrow .siteFlabel{padding-top:11px}

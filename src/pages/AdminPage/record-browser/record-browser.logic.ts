@@ -1,9 +1,10 @@
+import type { AdminSection } from '@/app/routes';
+
 export interface RecordBrowserProps {
   busy: boolean;
   db: any;
-  section: any;
+  section: AdminSection;
   names: any;
-  singular: any;
   rows: any;
   shown: any;
   q: any;

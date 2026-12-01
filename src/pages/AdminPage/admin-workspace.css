@@ -8,9 +8,6 @@
 
 .adminWorkspace .adminFormhead { top: var(--workspace-header-height); }
 
-@media (max-width: 600px) {
-  .adminWorkspace { --workspace-header-height: 108px; }
-}
 .adminWorkspace button,
 .adminWorkspace input,
 .adminWorkspace select,

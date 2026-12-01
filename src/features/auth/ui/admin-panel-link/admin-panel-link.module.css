@@ -2,22 +2,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   min-height: 40px;
-  padding: 0 16px;
-  border-radius: 6px;
-  background: #1b2a41;
-  color: #fff;
-  font-size: 13px;
+  width: fit-content;
+  color: var(--admin-link-color);
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: .14em;
-  text-transform: uppercase;
+  text-transform: none;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color .2s ease;
 }
 
-.link.link:hover { background: #252932; color: #fff; }
-.link.link:focus-visible { outline: 2px solid #252932; outline-offset: 3px; }
-.link:hover > .icon { transform: none; }
-.icon { width: 14px; height: 14px; flex: none; }
+.light { --admin-link-color: #252932; }
+.dark { --admin-link-color: #fff; }
+
+.link.link:hover, .link.link:focus-visible {
+  color: var(--admin-link-color);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.link.link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

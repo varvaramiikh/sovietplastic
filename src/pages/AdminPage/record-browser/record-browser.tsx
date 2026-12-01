@@ -3,12 +3,20 @@ import RecordTable from './record-table/record-table';
 import RecordPagination from './record-pagination/record-pagination';
 import { type RecordBrowserProps } from './record-browser.logic';
 
+const addLabels = {
+  figures: 'Добавить статуэтку',
+  infos: 'Добавить материал',
+  banners: 'Добавить баннер',
+  kinds: 'Добавить тип статуэтки',
+  authors: 'Добавить автора',
+  tags: 'Добавить тег',
+};
+
 export default function RecordBrowser({
   busy,
   db,
   section,
   names,
-  singular,
   rows,
   shown,
   q,
@@ -54,7 +62,7 @@ export default function RecordBrowser({
             }
             onClick={() => open(section)}
           >
-            + Добавить {singular[section].toLowerCase()}
+            + {addLabels[section]}
           </button>
         )}
       </div>

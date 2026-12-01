@@ -621,7 +621,6 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
                 db={db}
                 section={section}
                 names={names}
-                singular={singular}
                 rows={rows}
                 shown={shown}
                 q={q}

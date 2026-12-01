@@ -1,6 +1,5 @@
 // @ts-nocheck
 import { readCatalogLocation, writeCatalogLocation } from '@/features/catalog/model/catalog-location';
-import { paginationItems } from '@/features/catalog/model/pagination';
 import { WishlistLogic } from '@/features/wishlist/model/wishlist-logic';
 import { readFiguresFromDb } from '@/entities/figurine/model/figures-from-db';
 import { demoCatalogFigures } from '@/data/demo/demoCatalogFigures';
@@ -197,26 +196,6 @@ export default class CatalogLogic extends WishlistLogic {
         self.spMark(it),
       );
     });
-    var pages = paginationItems(page, pageCount).map(function (n) {
-      return typeof n === 'string'
-        ? {
-            key: n,
-            gap: true,
-            label:
-              'Перейти на страницу ' + (n === 'before' ? Math.max(2, page - 5) : Math.min(pageCount - 1, page + 5)),
-            pick: () =>
-              self.setState({ page: n === 'before' ? Math.max(2, page - 5) : Math.min(pageCount - 1, page + 5) }),
-          }
-        : {
-            key: n,
-            n,
-            cls: n === page ? 'isCurrentPage' : '',
-            current: n === page ? 'page' : undefined,
-            pick: function () {
-              self.setState({ page: n });
-            },
-          };
-    });
     var SORTS = [
       ['default', 'По порядку'],
       ['added', 'По дате добавления'],
@@ -263,16 +242,10 @@ export default class CatalogLogic extends WishlistLogic {
       plan: this.spPlan(),
       gate: this.spGate(),
       pageItems: pageItems,
-      pages: pages,
-      hasPages: pageCount > 1,
-      pageSummary: 'Страница ' + page + ' из ' + pageCount,
-      noPrev: page <= 1,
-      noNext: page >= pageCount,
-      prev: function () {
-        self.setState({ page: Math.max(1, page - 1) });
-      },
-      next: function () {
-        self.setState({ page: Math.min(pageCount, page + 1) });
+      page,
+      pageCount,
+      setPage: function (target) {
+        self.setState({ page: target });
       },
     };
   }

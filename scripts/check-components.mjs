@@ -9,7 +9,7 @@ import LikeButton from './src/features/collection/ui/like-button/like-button.tsx
 import CheckButton from './src/features/collection/ui/check-button/check-button.tsx';
 import Button from './src/shared/ui/button/button.tsx';
 import FigureCard from './src/entities/figurine/ui/figure-card/figure-card.tsx';
-import { paginationItems } from './src/features/catalog/model/pagination';
+import { paginationItems } from './src/shared/ui/pagination/pagination.logic';
 import SiteHeaderLogic from './src/widgets/site-header/site-header.logic.ts';
 import PurchasePlanFields from './src/features/collection/ui/purchase-plan-fields/purchase-plan-fields.tsx';
 import Modal from './src/shared/ui/modal/modal.tsx';
