@@ -27,7 +27,6 @@ type OverviewData = Record<Exclude<ContentSection, 'figures'>, ContentRecord[]> 
 
 export interface AdminOverviewProps {
   db: OverviewData;
-  names: Record<AdminSection, string>;
   singular: Record<AdminSection, string>;
 }
 

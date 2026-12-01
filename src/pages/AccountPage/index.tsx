@@ -26,7 +26,6 @@ function View({ $v }: { $v: any }) {
               <section className="pageContainer spWrapLayout2">
                 <AccountHeading
                   model={{
-                    greeting: $v?.greeting,
                     hasAvatar: $v?.hasAvatar,
                     avatar: $v?.avatar,
                     noAvatar: $v?.noAvatar,

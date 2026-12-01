@@ -61,7 +61,7 @@ export default class MainLogic extends WishlistLogic {
       {
         iso: '2026-11-12',
         label: 'Каталог',
-        title: 'В каталог добавлены [N] новых статуэток',
+        title: 'Пополнение каталога статуэток',
         cta: 'Смотреть каталог',
         href: '/catalog',
         img: '/images/placeholder-skater.svg',

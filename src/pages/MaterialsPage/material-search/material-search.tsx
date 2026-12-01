@@ -1,3 +1,4 @@
+import { formatRussianCount } from '@/shared/lib/russian-count';
 import { type MaterialSearchProps } from './material-search.logic';
 import './material-search.module.css';
 
@@ -16,7 +17,7 @@ export default function MaterialSearch({ model: $v }: MaterialSearchProps) {
         />
       </label>
       <p role="status" className="siteMaterialCount">
-        Найдено материалов: {$v?.count || 0}
+        {formatRussianCount($v.count, ['материал', 'материала', 'материалов'])}
       </p>
     </div>
   );

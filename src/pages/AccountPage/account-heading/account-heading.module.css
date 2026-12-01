@@ -16,25 +16,14 @@
   gap: 32px;
 }
 
-:global(.spWrapText3.spWrapText3) {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #4E6488;
-}
-
 :global(.spWrapTitle.spWrapTitle) {
-  margin: 16px 0 0;
+  margin: 0;
   font-size: var(--page-heading-size, clamp(48px, 7vw, 104px));
   font-weight: 500;
   line-height: 0.85;
   letter-spacing: -0.03em;
   text-transform: uppercase;
 }
-
-:global(.spWrapGroup3 > .spWrapTitle:first-child) { margin-top: 0; }
 
 :global(.spAvaLayout.spAvaLayout) {
   width: 56px;

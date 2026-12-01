@@ -71,7 +71,7 @@ export default function ProfileEditor({ model: $v }: ProfileEditorProps) {
                   {$v?.saveLabel}
                 </Button>{' '}
                 <Link href="/" onClick={$v?.signOut} className="siteLink spLinkLayout">
-                  Выйти из аккаунта
+                  Выйти из профиля
                 </Link>{' '}
               </div>
             </fieldset>

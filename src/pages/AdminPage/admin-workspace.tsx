@@ -354,7 +354,7 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
             });
           }
           if (section === 'kinds' && next.figures.some((figure) => figure.kindId === recordId))
-            throw new Error('Тип используется. Сначала перенесите его статуэтки в другой тип.');
+            throw new Error('Этот тип используется. Сначала назначьте другой тип связанным статуэткам.');
           if (section === 'authors')
             next.figures.forEach((figure) => {
               if (figure.authorId === recordId) figure.authorId = null;
@@ -589,8 +589,8 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
         <main className="adminMain">
           {section !== 'overview' && db.migrationRequired && (
             <p className="workspaceWarning" role="status">
-              Обновление базы ещё не применено. Баннеры, файлы материалов и блокировка пользователей временно
-              недоступны.
+              Обновление базы данных ещё не применено. Баннеры, вложения к материалам и блокировка пользователей
+              временно недоступны.
             </p>
           )}
           {section === 'infos' && !db.materialPublicationAvailable && (
@@ -610,7 +610,7 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
             </p>
           )}
           {section === 'overview' ? (
-            <AdminOverview db={db} names={names} singular={singular} />
+            <AdminOverview db={db} singular={singular} />
           ) : !edit ? (
             <>
               <RecordBrowser

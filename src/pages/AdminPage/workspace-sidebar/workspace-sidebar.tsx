@@ -34,7 +34,7 @@ export default function WorkspaceSidebar({ groups, db, section, names, followSec
             </div>
           ))}
         </nav>
-        <p className="adminSideCopy">SovietPlastic © 2026</p>
+        <p className="adminSideCopy">© 2026 Советский пластик</p>
       </aside>
     </>
   );

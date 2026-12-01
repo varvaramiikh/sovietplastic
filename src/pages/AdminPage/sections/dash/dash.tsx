@@ -1,11 +1,13 @@
 import { ADMIN_SECTION_ROUTES } from '@/app/routes';
 import Link from '@/shared/ui/link/link';
+import { formatRussianCount, russianNoun } from '@/shared/lib/russian-count';
+import { adminRecordLabels } from '../../admin-record-labels';
 import { missingFigureFields, recentChanges, totals, type AdminOverviewProps } from './dash.logic';
 import styles from './dash.module.css';
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short' });
 
-export default function AdminOverview({ db, names, singular }: AdminOverviewProps) {
+export default function AdminOverview({ db, singular }: AdminOverviewProps) {
   const changes = recentChanges(db);
   const tasks = missingFigureFields(db);
 
@@ -13,12 +15,16 @@ export default function AdminOverview({ db, names, singular }: AdminOverviewProp
     <>
       <h1 className="adminH1">Обзор</h1>
       <div className={`adminTiles ${styles.totals}`}>
-        {totals.map((section) => (
-          <Link className={`adminTile ${styles.tile}`} href={ADMIN_SECTION_ROUTES[section]} key={section}>
-            <p className="n">{db[section].length.toLocaleString('ru-RU')}</p>
-            <p className="l">{names[section]}</p>
-          </Link>
-        ))}
+        {totals.map((section) => {
+          const count = db[section].length;
+          const { forms } = adminRecordLabels[section];
+          return (
+            <Link className={`adminTile ${styles.tile}`} href={ADMIN_SECTION_ROUTES[section]} key={section} aria-label={formatRussianCount(count, forms)}>
+              <p className="n">{count.toLocaleString('ru-RU')}</p>
+              <p className="l">{russianNoun(count, forms)}</p>
+            </Link>
+          );
+        })}
       </div>
       <div className={`adminSplit ${styles.panels}`}>
         <section className={`adminCard ${styles.panel}`} aria-labelledby="admin-recent-heading">

@@ -8,6 +8,7 @@ import FigureSourcesEditor from './figure-sources-editor/figure-sources-editor';
 import MaterialEditor from './material-editor/material-editor';
 import DictionaryEditor from './dictionary-editor/dictionary-editor';
 import UserEditor from './user-editor/user-editor';
+import { adminRecordLabels } from '../admin-record-labels';
 import BannerEditor from './banner-editor/banner-editor';
 import EditorTabs from './editor-tabs/editor-tabs';
 import UploadProgress from './upload-progress/upload-progress';
@@ -154,7 +155,7 @@ export default function RecordEditor({
         )}
         {edit.id && section !== 'users' && (
           <button type="button" className="adminGhost adminDanger" disabled={busy} onClick={askDelete}>
-            Удалить {section === 'figures' ? 'статуэтку' : singular[section].toLowerCase()}
+            Удалить {adminRecordLabels[section].object}
           </button>
         )}
       </form>

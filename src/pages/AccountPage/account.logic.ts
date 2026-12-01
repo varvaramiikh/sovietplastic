@@ -2,6 +2,7 @@
 import { authRequest } from '@/api/auth';
 import { cacheUser, signOut as serverSignOut } from '@/features/auth/model/auth';
 import { isStaticDemo } from '@/shared/lib/urls';
+import { formatRussianCount } from '@/shared/lib/russian-count';
 import { collectionState, setCollectionFlags, editCollectionNote } from '@/features/collection/model/collection';
 import { DCLogic } from '@/shared/lib/DCLogic';
 import { readFiguresFromDb } from '@/entities/figurine/model/figures-from-db';
@@ -262,18 +263,9 @@ export default class AccountLogic extends DCLogic {
         },
       });
     });
-    var plural = function (n, f) {
-      var a = n % 100,
-        b = n % 10;
-      if (a > 10 && a < 20) return f[2];
-      if (b === 1) return f[0];
-      if (b >= 2 && b <= 4) return f[1];
-      return f[2];
-    };
     return {
       signed: signed,
       guest: !signed,
-      greeting: p.isAdmin === true ? '' : name ? 'Здравствуйте, ' + name : 'Личный кабинет',
       displayName: name || 'Без имени',
       displayEmail: p.email || '',
       avatar: p.avatar || '',
@@ -392,7 +384,7 @@ export default class AccountLogic extends DCLogic {
           ? 'Примерный бюджет: ' + budget.toLocaleString('ru-RU')
           : 'Укажите цены, чтобы посчитать примерный бюджет',
       haveText: haveList.length
-        ? haveList.length + ' ' + plural(haveList.length, ['предмет', 'предмета', 'предметов']) + ' на ваших полках'
+        ? formatRussianCount(haveList.length, ['предмет', 'предмета', 'предметов']) + ' на ваших полках'
         : 'Отмечайте галочкой то, что уже есть',
       shown: shown,
       isEmpty: shown.length === 0,

@@ -1,20 +1,36 @@
+:global(:root) {
+  --site-brand-font-size: 19px;
+  --site-brand-font-weight: 400;
+  --site-brand-line-height: 1.15;
+  --site-brand-letter-spacing: -.01em;
+  --site-brand-logo-height: 38px;
+}
+
 :global(.siteHeaderLink.siteHeaderLink) {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 19px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-size: var(--site-brand-font-size);
+  font-weight: var(--site-brand-font-weight);
+  line-height: var(--site-brand-line-height);
+  letter-spacing: var(--site-brand-letter-spacing);
   color: #252932;
   text-decoration: none;
 }
 
+:global(.siteHeaderLink.siteHeaderLink[data-inverted]) { color: #fff; }
+
 :global(.siteHeaderImage.siteHeaderImage) {
-  height: 38px;
+  height: var(--site-brand-logo-height);
   width: auto;
+  flex: none;
 }
 
 @media (max-width: 600px) {
-  :global(.siteHeaderLink.siteHeaderLink) { gap: 8px; font-size: 16px; }
-  :global(.siteHeaderImage.siteHeaderImage) { height: 30px; max-width: none; }
+  :global(:root) {
+    --site-brand-font-size: 16px;
+    --site-brand-logo-height: 30px;
+  }
+  :global(.siteHeaderLink.siteHeaderLink) { gap: 8px; }
+  :global(.siteHeaderImage.siteHeaderImage) { max-width: none; }
 }

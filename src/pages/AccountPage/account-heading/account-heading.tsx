@@ -9,7 +9,6 @@ export default function AccountHeading({ model: $v }: AccountHeadingProps) {
     <>
       <div className="spWrapGroup2">
         <div className="spWrapGroup3">
-          {$v.greeting && <p className="spWrapText3">{$v.greeting}</p>}
           <h1 className="spWrapTitle">Мой каталог</h1>
         </div>
         <div className="siteWho">

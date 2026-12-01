@@ -55,7 +55,7 @@ export default function ProfileMenu({ model: $v, onAdminNavigate }: ProfileMenuP
                     </Link>
                   ) : null}
                   <Button className="siteHeaderButton2" type="button" role="menuitem" onClick={$v?.signOut}>
-                    Выйти
+                    Выйти из профиля
                   </Button>{' '}
                 </div>
               </>

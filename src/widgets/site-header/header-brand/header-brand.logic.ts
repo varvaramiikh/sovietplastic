@@ -1,1 +1,3 @@
-export interface HeaderBrandProps {}
+export interface HeaderBrandProps {
+  inverted?: boolean;
+}

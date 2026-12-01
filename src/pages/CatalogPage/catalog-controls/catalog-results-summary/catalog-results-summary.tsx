@@ -8,7 +8,6 @@ export default function CatalogResultsSummary({ model: $v }: CatalogResultsSumma
       <div className="spWrapGroup5">
         <p className="spWrapText" aria-live="polite">
           <span className="catalogResultCount">
-            {'Найдено '}
             <strong className="spWrapEmphasis">{$v?.foundText}</strong>
           </span>
         </p>{' '}

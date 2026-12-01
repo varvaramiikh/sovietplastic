@@ -5,6 +5,7 @@ import { readFiguresFromDb } from '@/entities/figurine/model/figures-from-db';
 import { demoCatalogFigures } from '@/data/demo/demoCatalogFigures';
 import { loadServerDb, readServerDb } from '@/data/serverDb';
 import { isStaticDemo } from '@/shared/lib/urls';
+import { formatRussianCount } from '@/shared/lib/russian-count';
 
 const filterFields = ['kind', 'tag'];
 
@@ -68,14 +69,6 @@ export default class CatalogLogic extends WishlistLogic {
     var fromDb = this.spFromDb();
     if (fromDb) return fromDb;
     return demoCatalogFigures();
-  }
-  plural(n, forms) {
-    var a = n % 100,
-      b = n % 10;
-    if (a > 10 && a < 20) return forms[2];
-    if (b === 1) return forms[0];
-    if (b >= 2 && b <= 4) return forms[1];
-    return forms[2];
   }
   renderVals() {
     var self = this,
@@ -237,7 +230,7 @@ export default class CatalogLogic extends WishlistLogic {
       reset: function () {
         self.setState({ q: '', sel: { kind: {}, tag: {} }, page: 1 });
       },
-      foundText: filtered.length + ' ' + this.plural(filtered.length, ['предмет', 'предмета', 'предметов']),
+      foundText: formatRussianCount(filtered.length, ['статуэтка', 'статуэтки', 'статуэток']),
       isEmpty: filtered.length === 0,
       plan: this.spPlan(),
       gate: this.spGate(),

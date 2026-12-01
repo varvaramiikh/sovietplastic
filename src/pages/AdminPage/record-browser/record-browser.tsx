@@ -1,16 +1,9 @@
 import RecordFilters from './record-filters/record-filters';
+import { formatRussianCount } from '@/shared/lib/russian-count';
+import { adminRecordLabels } from '../admin-record-labels';
 import RecordTable from './record-table/record-table';
 import RecordPagination from './record-pagination/record-pagination';
 import { type RecordBrowserProps } from './record-browser.logic';
-
-const addLabels = {
-  figures: 'Добавить статуэтку',
-  infos: 'Добавить материал',
-  banners: 'Добавить баннер',
-  kinds: 'Добавить тип статуэтки',
-  authors: 'Добавить автора',
-  tags: 'Добавить тег',
-};
 
 export default function RecordBrowser({
   busy,
@@ -42,13 +35,17 @@ export default function RecordBrowser({
   Visibility,
   formatArticleDate,
 }: RecordBrowserProps) {
+  const { forms, object } = adminRecordLabels[section];
+  const total = db[section].length;
+
   return (
     <>
       <div className="adminTop">
         <div className="aTopGroup">
           <h1 className="adminH1">{names[section]}</h1>
           <p className="adminSub">
-            Найдено {rows.length} из {db[section].length}
+            {formatRussianCount(rows.length, forms)}
+            {rows.length !== total && ` из ${total.toLocaleString('ru-RU')}`}
           </p>
         </div>
         {section !== 'users' && (
@@ -62,7 +59,7 @@ export default function RecordBrowser({
             }
             onClick={() => open(section)}
           >
-            + {addLabels[section]}
+            + Добавить {object}
           </button>
         )}
       </div>

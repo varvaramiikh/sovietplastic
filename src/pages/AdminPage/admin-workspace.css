@@ -1,5 +1,5 @@
 .adminWorkspace {
-  --workspace-header-height: 64px;
+  --workspace-header-height: 72px;
   font-family: 'Onest', system-ui, sans-serif;
   color: #252932;
   background: #fff;
@@ -7,6 +7,26 @@
 }
 
 .adminWorkspace .adminFormhead { top: var(--workspace-header-height); }
+.adminWorkspace .adminApp { min-height: calc(100vh - var(--workspace-header-height)); }
+
+@media (min-width: 1025px) {
+  .adminWorkspace .adminSide {
+    top: var(--workspace-header-height);
+    height: calc(100vh - var(--workspace-header-height));
+  }
+}
+
+@media (max-width: 600px) {
+  .adminWorkspace { --workspace-header-height: 68px; }
+}
+
+@media (max-width: 480px) {
+  .adminWorkspace { --workspace-header-height: 60px; }
+}
+
+@media (max-width: 380px) {
+  .adminWorkspace { --workspace-header-height: 100px; }
+}
 
 .adminWorkspace button,
 .adminWorkspace input,
