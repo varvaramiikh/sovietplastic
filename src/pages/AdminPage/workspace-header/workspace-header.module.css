@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
   grid-template-areas: 'brand panel . profile';
+  align-items: center;
   gap: 16px;
   height: var(--workspace-header-height);
   padding: 0 var(--page-gutter);
