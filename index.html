@@ -5,9 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Советский пластик — мир карболитовых статуэток</title>
     <link rel="icon" type="image/svg+xml" href="/images/logo-accent.svg" />
+    <link rel="stylesheet" href="/src/shared/ui/loading-line/loading-line.module.css" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="loadingLine" role="progressbar" aria-label="Загрузка страницы">
+        <div class="loadingLineTrack"><div class="loadingLineFill"></div></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

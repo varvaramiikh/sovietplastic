@@ -13,6 +13,7 @@ import { authRequest } from '@/api/auth';
 import { usePageStyles } from '@/shared/lib/use-page-styles';
 import { publicUrl } from '@/shared/lib/urls';
 import Link from '@/shared/ui/link/link';
+import LoadingLine from '@/shared/ui/loading-line/loading-line';
 import { deleteMaterialFile, uploadMaterialFile } from '@/api/material-files';
 import { signOut } from '@/features/auth/model/auth';
 import { loadServerDb, saveServerDb } from '@/data/serverDb';
@@ -495,26 +496,22 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
       </section>
     );
   }
-  if (!db || !me)
+  if (!db || !me) {
+    if (!error) return <LoadingLine label="Загрузка админки" />;
     return (
-      <>
-        <div className="adminGate">
-          <div className="aGateGroup">
-            <h1 className="aGateTitle">{error ? 'Нет доступа' : 'Загрузка админ-панели…'}</h1>
-            {error && (
-              <>
-                <p className="aGateText" role="alert">
-                  {error}
-                </p>
-                <Link className="adminBtn" href="/login">
-                  Войти на сайте
-                </Link>
-              </>
-            )}
-          </div>
+      <div className="adminGate">
+        <div className="aGateGroup">
+          <h1 className="aGateTitle">Нет доступа</h1>
+          <p className="aGateText" role="alert">
+            {error}
+          </p>
+          <Link className="adminBtn" href="/login">
+            Войти на сайте
+          </Link>
         </div>
-      </>
+      </div>
     );
+  }
 
   const draft = edit?.draft,
     record = edit?.id ? db[section].find((row) => row.id === edit.id) : null;
