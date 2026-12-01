@@ -11,9 +11,6 @@
 }
 
 .brand { grid-area: brand; display: flex; align-items: center; justify-self: start; min-width: 0; }
-.header .brand :global(.siteFooterLink) { color: #fff; }
-.header .brand :global(.siteFooterImage) { height: 38px; flex: none; }
-.header .brand :global(.siteFooterLabel) { font-size: 19px; text-transform: none; line-height: 1.15; }
 .header .panelLink {
   color: #fff;
   font-size: var(--site-brand-font-size);
@@ -61,9 +58,6 @@
     gap: 6px;
   }
 
-  .header .brand :global(.siteFooterLink) { gap: 5px; max-width: 100%; }
-  .header .brand :global(.siteFooterImage) { height: 28px; }
-  .header .brand :global(.siteFooterLabel) { font-size: clamp(13px, 3.6vw, 16px); }
   .header .navigationButton { height: 36px; }
   .profile :global(.siteHeaderProfileMenu) { z-index: 2; }
 }

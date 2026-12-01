@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import AdminPanelLink from '@/features/auth/ui/admin-panel-link/admin-panel-link';
 import Icon from '@/shared/ui/icon/icon';
-import FooterBrand from '@/widgets/site-footer/footer-brand/footer-brand';
+import HeaderBrand from '@/widgets/site-header/header-brand/header-brand';
 import ProfileMenu from '@/widgets/site-header/header-actions/profile-menu/profile-menu';
 import { type WorkspaceHeaderProps } from './workspace-header.logic';
 import styles from './workspace-header.module.css';
@@ -47,7 +47,7 @@ export default function WorkspaceHeader({ me, signOut, followSectionLink, guarde
 
   return (
     <header className={`adminTopbar ${styles.header}`}>
-      <div className={styles.brand}><FooterBrand /></div>
+      <div className={styles.brand}><HeaderBrand inverted /></div>
       <AdminPanelLink className={styles.panelLink} onClick={(event) => followSectionLink(event, 'overview')} />
       <button
         ref={navigationButton}

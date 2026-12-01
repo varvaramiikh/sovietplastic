@@ -1,14 +1,23 @@
 :global(.siteHeaderLink.siteHeaderLink) {
+  --brand-accent: #4e6488;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  max-width: 100%;
   font-size: var(--site-brand-font-size);
-  font-weight: var(--site-brand-font-weight);
+  font-weight: 500;
   line-height: var(--site-brand-line-height);
   letter-spacing: var(--site-brand-letter-spacing);
-  color: #252932;
+  color: #1b2a41;
   text-decoration: none;
 }
+
+:global(.siteHeaderLink.siteHeaderLink[data-inverted]) {
+  --brand-accent: #a9b9d2;
+  color: #fff;
+}
+
+:global(.siteHeaderLabelAccent) { color: var(--brand-accent); }
 
 :global(.siteHeaderImage.siteHeaderImage) {
   height: var(--site-brand-logo-height);
@@ -17,6 +26,6 @@
 }
 
 @media (max-width: 600px) {
-  :global(.siteHeaderLink.siteHeaderLink) { gap: 8px; }
+  :global(.siteHeaderLink.siteHeaderLink) { gap: 5px; }
   :global(.siteHeaderImage.siteHeaderImage) { max-width: none; }
 }
