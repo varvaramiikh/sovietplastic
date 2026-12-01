@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
   grid-template-areas: 'brand panel . profile';
+  gap: 16px;
   height: var(--workspace-header-height);
   padding: 0 var(--page-gutter);
   border-bottom: 1px solid #2c3f5e;
@@ -21,14 +22,14 @@
   text-transform: none;
   line-height: var(--site-brand-line-height);
 }
-.panelLink { grid-area: panel; margin-inline-start: 10px; }
+.panelLink { grid-area: panel; margin-inline-start: 4px; }
 .profile { grid-area: profile; }
 .navigationButton { display: none; }
 
 @media (max-width: 1024px) {
   :global(.adminWorkspace) .header {
-    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, max-content) auto;
-    grid-template-areas: 'navigation . profile brand panel';
+    grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'brand panel . navigation profile';
     gap: 12px;
   }
 
@@ -40,19 +41,18 @@
     justify-content: center;
     gap: 8px;
     height: 40px;
-    padding: 0 12px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: #dbe2ea;
-    color: #1b2a41;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
     font-size: 14px;
     white-space: nowrap;
     cursor: pointer;
   }
 
-  .navigationChevron { width: 12px; height: 8px; flex: none; }
+  .navigationChevron { width: 12px; height: 8px; flex: none; filter: brightness(0) invert(1); }
   .navigationButton[aria-expanded='true'] .navigationChevron { transform: rotate(180deg); }
-  .navigationButton:hover, .navigationButton[aria-expanded='true'] { background: #c9d5e5; }
+  .navigationButton:hover span { text-decoration: underline; text-underline-offset: 4px; }
   .navigationButton:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 }
 
@@ -61,7 +61,7 @@
     gap: 6px;
   }
 
-  .header .brand :global(.siteFooterLink) { gap: 5px; }
+  .header .brand :global(.siteFooterLink) { gap: 5px; max-width: 100%; }
   .header .brand :global(.siteFooterImage) { height: 28px; }
   .header .brand :global(.siteFooterLabel) { font-size: clamp(13px, 3.6vw, 16px); }
   .header .navigationButton { height: 36px; }
@@ -70,12 +70,10 @@
 
 @media (max-width: 480px) {
   :global(.adminWorkspace) .header {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    grid-template-areas: 'navigation navigation . profile' '. brand brand panel';
-    grid-template-rows: 36px 36px;
-    align-content: start;
-    padding-top: 12px;
+    gap: 6px;
+    padding-inline: 14px;
   }
 
-  .brand { justify-self: end; }
+  .header .panelLink, .header .navigationButton { font-size: 13px; }
+  .header .navigationButton { gap: 5px; }
 }

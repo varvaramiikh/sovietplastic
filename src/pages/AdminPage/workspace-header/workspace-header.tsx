@@ -49,6 +49,18 @@ export default function WorkspaceHeader({ me, signOut, followSectionLink, guarde
     <header className={`adminTopbar ${styles.header}`}>
       <div className={styles.brand}><FooterBrand /></div>
       <AdminPanelLink className={styles.panelLink} onClick={(event) => followSectionLink(event, 'overview')} />
+      <button
+        ref={navigationButton}
+        type="button"
+        className={styles.navigationButton}
+        aria-label="Разделы админ-панели"
+        aria-controls="workspace-navigation"
+        aria-expanded={navOpen}
+        onClick={() => setNavOpen(!navOpen)}
+      >
+        <span>Разделы</span>
+        <Icon name="catalogIcon1" className={styles.navigationChevron} />
+      </button>
       <div className={styles.profile} ref={profile}>
         <ProfileMenu
           onAdminNavigate={(event) => {
@@ -72,18 +84,6 @@ export default function WorkspaceHeader({ me, signOut, followSectionLink, guarde
           }}
         />
       </div>
-      <button
-        ref={navigationButton}
-        type="button"
-        className={styles.navigationButton}
-        aria-label="Разделы админ-панели"
-        aria-controls="workspace-navigation"
-        aria-expanded={navOpen}
-        onClick={() => setNavOpen(!navOpen)}
-      >
-        <span>Разделы</span>
-        <Icon name="catalogIcon1" className={styles.navigationChevron} />
-      </button>
     </header>
   );
 }

@@ -21,7 +21,7 @@
 }
 
 @media (max-width: 480px) {
-  .adminWorkspace { --workspace-header-height: 100px; }
+  .adminWorkspace { --workspace-header-height: 60px; }
 }
 
 .adminWorkspace button,
