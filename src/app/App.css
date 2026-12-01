@@ -1,5 +1,19 @@
 
-:root { --page-gutter: max(48px, calc((100% - 1344px) / 2)); }
+:root {
+  --page-gutter: max(48px, calc((100% - 1344px) / 2));
+  --site-brand-font-size: 19px;
+  --site-brand-font-weight: 400;
+  --site-brand-line-height: 1.15;
+  --site-brand-letter-spacing: -.01em;
+  --site-brand-logo-height: 38px;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --site-brand-font-size: 16px;
+    --site-brand-logo-height: 30px;
+  }
+}
 *, *::before, *::after { box-sizing: border-box; }
 body { min-width: 320px; }
 img { max-width: 100%; }

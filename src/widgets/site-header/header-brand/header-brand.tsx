@@ -1,14 +1,13 @@
 import Image from '@/shared/ui/image/image.tsx';
 import Link from '@/shared/ui/link/link.tsx';
-import type { HeaderBrandProps } from './header-brand.logic';
 import './header-brand.module.css';
 
-export default function HeaderBrand({ inverted = false }: HeaderBrandProps) {
+export default function HeaderBrand() {
   return (
     <>
-      <Link className="siteHeaderLink" href="/" data-inverted={inverted || undefined}>
+      <Link className="siteHeaderLink" href="/">
         {' '}
-        <Image className="siteHeaderImage" src={inverted ? '/images/logo-white.svg' : '/images/logo-accent.svg'} alt="" />{' '}
+        <Image className="siteHeaderImage" src="/images/logo-accent.svg" alt="" />{' '}
         <span className="siteHeaderLabel">Советский пластик</span>{' '}
       </Link>{' '}
     </>
