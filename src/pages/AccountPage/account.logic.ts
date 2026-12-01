@@ -273,7 +273,7 @@ export default class AccountLogic extends DCLogic {
     return {
       signed: signed,
       guest: !signed,
-      greeting: name ? 'Здравствуйте, ' + name : 'Личный кабинет',
+      greeting: p.isAdmin === true ? '' : name ? 'Здравствуйте, ' + name : 'Личный кабинет',
       displayName: name || 'Без имени',
       displayEmail: p.email || '',
       avatar: p.avatar || '',

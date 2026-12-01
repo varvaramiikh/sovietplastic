@@ -34,6 +34,8 @@
   text-transform: uppercase;
 }
 
+:global(.spWrapGroup3 > .spWrapTitle:first-child) { margin-top: 0; }
+
 :global(.spAvaLayout.spAvaLayout) {
   width: 56px;
   height: 56px;
