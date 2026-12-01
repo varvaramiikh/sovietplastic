@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import Button from '@/shared/ui/button/button.tsx';
 import Icon from '@/shared/ui/icon/icon';
-import { showPublicCategories } from '@/shared/lib/features';
 import { useTagFilter, type TagFilterProps } from './tag-filter.logic';
 import styles from './tag-filter.module.css';
 
@@ -13,7 +12,6 @@ export default function TagFilter({ model }: TagFilterProps) {
   return (
     <div
       className={`siteFrow spFrowLayout ${styles.root}`}
-      data-has-categories={showPublicCategories}
       data-has-more={!!preview}
       data-collapsed={collapsed}
       style={preview ? {

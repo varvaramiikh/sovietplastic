@@ -6,7 +6,8 @@ import { readFiguresFromDb } from '@/entities/figurine/model/figures-from-db';
 import { demoCatalogFigures } from '@/data/demo/demoCatalogFigures';
 import { loadServerDb, readServerDb } from '@/data/serverDb';
 import { isStaticDemo } from '@/shared/lib/urls';
-import { showPublicCategories } from '@/shared/lib/features';
+
+const filterFields = ['kind', 'tag'];
 
 export default class CatalogLogic extends WishlistLogic {
   constructor(props) {
@@ -86,18 +87,17 @@ export default class CatalogLogic extends WishlistLogic {
         ? it.tags.map(function (t) {
             return t.label;
           })
-        : [it.kind];
+        : it.kind ? [it.kind] : [];
     };
     var q = st.q.trim().toLocaleLowerCase('ru').normalize('NFC').replace(/ё/g, 'е');
     var filtered = all.filter(function (it) {
-      var keysF = showPublicCategories ? ['kind', 'tag'] : ['tag'];
-      for (var f = 0; f < keysF.length; f++) {
-        var s = st.sel[keysF[f]];
+      for (var field of filterFields) {
+        var s = st.sel[field];
         var keys = Object.keys(s).filter(function (x) {
           return s[x];
         });
         if (keys.length) {
-          var vals = valuesOf(it, keysF[f]);
+          var vals = valuesOf(it, field);
           if (
             !vals.some(function (x) {
               return keys.indexOf(x) >= 0;
@@ -110,7 +110,7 @@ export default class CatalogLogic extends WishlistLogic {
         var hay = (
           it.title +
           ' ' +
-          (showPublicCategories ? it.kind : '') +
+          it.kind +
           ' ' +
           it.tags
             .map(function (t) {
@@ -141,12 +141,13 @@ export default class CatalogLogic extends WishlistLogic {
       next[field][value] = on;
       self.setState({ sel: next, page: 1 });
     };
-    var optsFor = function (key, order, limit, open) {
+    var optsFor = function (key) {
       var counts = Object.create(null);
       if (!isStaticDemo) {
         const db = readServerDb();
         const dictionary = key === 'tag' ? db?.tags : db?.kinds;
         (dictionary || []).forEach(function (entry) {
+          if (key === 'kind' && entry.visible === false) return;
           const label = key === 'tag' ? entry.tagText : entry.name;
           if (label) counts[label] = 0;
         });
@@ -176,30 +177,9 @@ export default class CatalogLogic extends WishlistLogic {
       res.total = total;
       return res;
     };
-    var kinds = optsFor(
-      'kind',
-      ['Статуэтка', 'Шкатулка', 'Животные', 'Бюст', 'Пепельница', 'Чернильный прибор'],
-      4,
-      !!st.kindsOpen,
-    );
-    var tagOpts = optsFor(
-      'tag',
-      [
-        'Фигурное катание',
-        'Балет',
-        'Спорт',
-        'Танец',
-        'Цирк',
-        'Музыка',
-        'Детство',
-        'Пионеры',
-        'Женский образ',
-        'Животные',
-      ],
-      6,
-      !!st.tagsOpen,
-    );
-    var anySel = (showPublicCategories ? ['kind', 'tag'] : ['tag']).some(function (k) {
+    var kinds = optsFor('kind');
+    var tagOpts = optsFor('tag');
+    var anySel = filterFields.some(function (k) {
       return Object.keys(st.sel[k]).some(function (v) {
         return st.sel[k][v];
       });

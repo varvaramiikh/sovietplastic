@@ -5,7 +5,6 @@ import CatalogResults from './catalog-results/catalog-results';
 import CatalogPagination from './catalog-pagination/catalog-pagination';
 import PurchasePlanModal from '@/features/collection/ui/purchase-plan-modal/purchase-plan-modal.tsx';
 import AuthRequiredModal from '@/features/collection/ui/auth-required-modal/auth-required-modal.tsx';
-import { showPublicCategories } from '@/shared/lib/features';
 import { Fragment } from 'react';
 import { __s, __href } from '@/shared/lib/dc';
 import SiteHeader from '@/widgets/site-header/site-header.tsx';

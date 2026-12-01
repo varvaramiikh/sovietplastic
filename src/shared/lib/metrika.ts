@@ -25,7 +25,6 @@ export function startMetrika() {
   const metrikaWindow = window as Window & { ym?: Metrika };
   if (Array.from(document.scripts).some(script => script.src === scriptUrl)) return;
 
-  // The tag reads queued calls from ym.a as soon as the script loads.
   const queue: Parameters<Metrika>[] = [];
   const ym = (metrikaWindow.ym ??= Object.assign(
     (...args: Parameters<Metrika>) => { queue.push(args); },

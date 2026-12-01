@@ -1,11 +1,3 @@
-:global(.spFrowLayout.spFrowLayout[data-has-categories="true"]) {
-  margin-top: 16px;
-}
-
-:global(.spFrowLayout.spFrowLayout[data-has-categories="false"]) {
-  margin-top: 0;
-}
-
 .tagList { position: relative; align-content: flex-start; }
 
 .toggleRow {

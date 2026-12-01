@@ -1,8 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
-// @ts-ignore Node resolves this builtin when loading the Vite config.
+// @ts-ignore
 import { fileURLToPath, URL } from 'node:url';
-// @ts-ignore Node supplies import.meta.url outside the browser type config.
+// @ts-ignore
 const sourceDirectory = fileURLToPath(new URL('./src', import.meta.url));
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', 'VITE_');
