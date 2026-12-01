@@ -8,11 +8,10 @@
 }
 
 :global(.loadingLineTrack) {
-  width: min(200px, 44vw);
-  height: 3px;
+  width: min(144px, 36vw);
+  height: 2px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e1e8f1;
 }
 
 :global(.loadingLineFill) {

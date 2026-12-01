@@ -10,7 +10,5 @@ export interface AccountHeadingProps {
     | 'displayName'
     | 'displayEmail'
     | 'openEdit'
-    | 'isAdmin'
-    | 'goAdmin'
   >;
 }

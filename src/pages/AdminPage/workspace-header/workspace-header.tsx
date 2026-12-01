@@ -47,7 +47,7 @@ export default function WorkspaceHeader({ me, signOut, followSectionLink, guarde
   return (
     <header className={`adminTopbar ${styles.header}`}>
       <div className={styles.brand}><FooterBrand /></div>
-      <AdminPanelLink tone="dark" className={styles.panelLink} onClick={(event) => followSectionLink(event, 'overview')} />
+      <AdminPanelLink className={styles.panelLink} onClick={(event) => followSectionLink(event, 'overview')} />
       <div className={styles.profile} ref={profile}>
         <ProfileMenu
           onAdminNavigate={(event) => {

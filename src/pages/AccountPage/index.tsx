@@ -33,8 +33,6 @@ function View({ $v }: { $v: any }) {
                     displayName: $v?.displayName,
                     displayEmail: $v?.displayEmail,
                     openEdit: $v?.openEdit,
-                    isAdmin: $v?.isAdmin,
-                    goAdmin: $v?.goAdmin,
                   }}
                 />
                 <AccountCollectionTabs

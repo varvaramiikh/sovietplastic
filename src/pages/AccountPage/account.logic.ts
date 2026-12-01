@@ -73,22 +73,7 @@ export default class AccountLogic extends DCLogic {
       };
       have = { 1: true, 5: true, 11: true, 20: true };
     }
-    var prof = this.spGet('sp-profile'),
-      adminId = '';
-    if (!isStaticDemo) {
-      if (auth && prof.isAdmin === true) adminId = prof.id;
-    } else
-      try {
-        var sdb = JSON.parse(window.localStorage.getItem('sp-db') || 'null');
-        var em = String(prof.email || '').toLowerCase();
-        var au =
-          sdb && sdb.users
-            ? sdb.users.filter(function (u) {
-                return em && String(u.email).toLowerCase() === em && u.isAdmin && u.status !== 'blocked';
-              })[0]
-            : null;
-        if (au && auth) adminId = au.id;
-      } catch (e) {}
+    var prof = this.spGet('sp-profile');
     const nextOwner = auth ? prof.id : null;
     if (!isStaticDemo && this._spOwner !== nextOwner) {
       this._avatarReadToken = (this._avatarReadToken || 0) + 1;
@@ -107,7 +92,7 @@ export default class AccountLogic extends DCLogic {
       });
     }
     this._spOwner = nextOwner;
-    this.setState({ auth: auth, prof: prof, want: want, have: have, adminId: adminId });
+    this.setState({ auth: auth, prof: prof, want: want, have: have });
   }
   spSave(k, v) {
     try {
@@ -288,12 +273,6 @@ export default class AccountLogic extends DCLogic {
     return {
       signed: signed,
       guest: !signed,
-      isAdmin: !!st.adminId,
-      goAdmin: function () {
-        try {
-          window.localStorage.setItem('sp-admin', st.adminId);
-        } catch (e) {}
-      },
       greeting: name ? 'Здравствуйте, ' + name : 'Личный кабинет',
       displayName: name || 'Без имени',
       displayEmail: p.email || '',
