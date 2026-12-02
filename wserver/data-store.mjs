@@ -255,6 +255,23 @@ export function createDataStore(pool) {
     if (!typeName) fail(415, 'Формат изображения не поддерживается.');
     return { bytes, type: typeName };
   }
+  async function readPublicPageName(kind, requestedId) {
+    const firstArticle = kind === 'article' && requestedId === null;
+    const recordId = Number(requestedId);
+    if (!firstArticle && (!/^[1-9]\d*$/.test(requestedId || '') || recordId > 2147483647)) return null;
+
+    const { rows } = kind === 'figurine'
+      ? await pool.query(
+        'SELECT f.name FROM public.figure f LEFT JOIN public.kind k ON k.id=f.kind_id WHERE f.id=$1 AND f.visible AND (f.kind_id IS NULL OR k.visible)',
+        [recordId],
+      )
+      : await pool.query(
+        "SELECT i.name FROM public.info i WHERE coalesce((to_jsonb(i)->>'visible')::boolean, true) AND ($1::integer IS NULL OR i.id=$1) ORDER BY i.id LIMIT 1",
+        [firstArticle ? null : recordId],
+      );
+    return rows.length ? String(rows[0].name || '').trim() || 'Без названия' : null;
+  }
+
   async function readCatalogTypesVisibility() {
     try {
       const { rows } = await pool.query(
@@ -282,5 +299,5 @@ export function createDataStore(pool) {
     }
   }
 
-  return { snapshot, save, image, readCatalogTypesVisibility, saveCatalogTypesVisibility };
+  return { snapshot, save, image, readPublicPageName, readCatalogTypesVisibility, saveCatalogTypesVisibility };
 }

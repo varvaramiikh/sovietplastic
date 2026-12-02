@@ -34,12 +34,12 @@ export default class CatalogLogic extends WishlistLogic {
     }
     try {
       var v = window.localStorage.getItem('sp-tag');
-      if (v) {
+      if (v && !Object.keys(this.state.sel.tag).length) {
         var t = {};
         t[v] = true;
         this.setState({ sel: { kind: {}, tag: t }, page: 1 });
-        window.localStorage.removeItem('sp-tag');
       }
+      if (v) window.localStorage.removeItem('sp-tag');
     } catch (e) {}
   }
   componentDidUpdate(_props, previous) {

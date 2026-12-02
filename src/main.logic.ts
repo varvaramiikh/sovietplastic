@@ -1,10 +1,10 @@
-import { isStaticDemo } from '@/shared/lib/urls';
+import { isStaticDemo, routePath } from '@/shared/lib/urls';
 import { authRequest } from '@/api/auth';
 import { cacheUser } from '@/features/auth/model/auth';
 import { loadCollection } from '@/features/collection/model/collection';
 import { loadServerDb, setPreviewDb } from '@/data/serverDb';
 
-export async function start(render: (version?: number) => void) {
+export async function start(render: (version?: number, retryCatalog?: () => Promise<void>) => void) {
   if (new URLSearchParams(location.search).get('adminPreview') === '1' && window.parent !== window) {
     try {
       await authRequest('admin');
@@ -38,6 +38,10 @@ export async function start(render: (version?: number) => void) {
     }
     return;
   }
+  if (routePath(location.pathname) === '/login') {
+    render();
+    return;
+  }
   if (!isStaticDemo) {
     try {
       const { user } = await authRequest('me');
@@ -49,14 +53,16 @@ export async function start(render: (version?: number) => void) {
     try {
       await loadCollection();
     } catch {}
-    try {
-      await loadServerDb();
-    } catch {
-      const root = document.getElementById('root')!;
-      root.textContent =
-        'Не удалось загрузить данные сайта. Проверьте PostgreSQL и сервер (npm.cmd run server), затем обновите страницу.';
-      return;
-    }
+    const loadCatalog = async () => {
+      try {
+        await loadServerDb();
+        render();
+      } catch {
+        render(undefined, loadCatalog);
+      }
+    };
+    await loadCatalog();
+    return;
   }
   render();
 }

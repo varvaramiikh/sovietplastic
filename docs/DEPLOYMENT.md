@@ -45,6 +45,7 @@
 ```dotenv
 APP_ORIGIN=https://example.ru
 AUTH_PORT=3001
+APP_SHELL_PATH=/var/www/karbolit/index.html
 COOKIE_SECURE=true
 TRUST_LOCAL_PROXY=true
 
@@ -60,10 +61,10 @@ SMTP_USER=your-mailbox@yandex.ru
 SMTP_FROM=your-mailbox@yandex.ru
 SMTP_PASS=
 
-MAX_MATERIAL_FILE_MB=100
+MAX_MATERIAL_FILE_MB=1024
 ```
 
-В `APP_ORIGIN` используйте итоговый HTTPS-адрес без завершающего слеша. В примере лимит файла составляет 100 МБ. Установите одинаковый лимит в API и Nginx.
+В `APP_ORIGIN` используйте итоговый HTTPS-адрес без завершающего слеша. В примере лимит файла составляет 1 ГиБ. Установите одинаковый лимит в API и Nginx.
 
 Пример службы `/etc/systemd/system/karbolit.service`. Замените `ExecStart` на абсолютный путь к установленному Node.js и создайте отдельного системного пользователя `karbolit`.
 
@@ -103,7 +104,7 @@ proxy_set_header X-Forwarded-Proto $scheme;
 proxy_set_header X-Real-IP $remote_addr;
 
 location ~ ^/api/admin/materials/[0-9]+/files$ {
-    client_max_body_size 100m;
+    client_max_body_size 1024m;
     proxy_pass http://127.0.0.1:3001;
 }
 
@@ -116,8 +117,21 @@ location /api/ {
     proxy_pass http://127.0.0.1:3001;
 }
 
+location ~ ^/(figurine|article)/?$ {
+    proxy_pass http://127.0.0.1:3001;
+}
+
+location ~ ^/(catalog|carbolite|articles|login|account|admin(/(figures|materials|banners|authors|tags|figure-types|users))?|_design/(site-header|site-footer))/?$ {
+    try_files /index.html =404;
+}
+
+location = /404.html {
+    internal;
+}
+
 location / {
-    try_files $uri $uri/ /index.html;
+    error_page 404 /404.html;
+    try_files $uri $uri/ =404;
 }
 ```
 

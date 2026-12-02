@@ -352,6 +352,10 @@ export function useAdminWorkspace(section: AdminPageSection) {
           await persist(next, 'Запись удалена');
           clearEditUrl();
           setEdit(null);
+          requestAnimationFrame(() => {
+            if (document.activeElement === document.body)
+              document.getElementById('workspace-main')?.focus();
+          });
         } catch (e) {
           setError(e.message);
         }
@@ -420,7 +424,7 @@ export function useAdminWorkspace(section: AdminPageSection) {
     setError('');
     try {
       for (const file of Array.from(files || [])) {
-        if (file.size > 1024 ** 3) throw new Error('Файл больше 1 ГБ.');
+        if (file.size > 1024 ** 3) throw new Error('Файл больше 1 ГиБ.');
         const request = new XMLHttpRequest();
         uploadRequest.current = request;
         setProgress({ name: file.name, percent: 0 });

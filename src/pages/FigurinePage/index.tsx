@@ -76,4 +76,4 @@ export default definePage(Logic, View, css, {
     width: 1440,
     height: 3160,
   },
-});
+}, { getTitle: ({ item }) => item?.title || 'Статуэтка не найдена' });

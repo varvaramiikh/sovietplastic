@@ -44,7 +44,7 @@ export default function FigurineDetails({ model: $v }: FigurineDetailsProps) {
                   {($v?.tags || []).map((tag, $index) => (
                     <Fragment key={$index}>
                       <li className="spRowListItem">
-                        <Link href="/catalog" onClick={tag?.go} className="filterChip">
+                        <Link href={tag?.href} className="filterChip">
                           {tag?.label}
                         </Link>
                       </li>

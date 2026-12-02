@@ -12,8 +12,8 @@ export default function ArticleSource({ model: $v }: ArticleSourceProps) {
         </Link>
       ) : null}
       <p className="spTextText5">
-        <Link className="spTextLink3" href="/articles">
-          Все материалы
+        <Link className="spTextLink3" href={$v.materialsHref}>
+          {$v.materialsHref === '/articles' ? 'Все материалы' : 'Вернуться к материалам'}
         </Link>
       </p>
     </>

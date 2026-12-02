@@ -5,7 +5,14 @@ import { readArticlesFromDb } from '@/entities/material/model/articles-from-db';
 export default class MaterialsLogic extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { type: 'all', q: '' };
+    this.state = { type: 'all', q: new URLSearchParams(location.search).get('q') || '' };
+  }
+  componentDidUpdate(_props, previous) {
+    if (previous.q === this.state.q) return;
+    const url = new URL(location.href);
+    if (this.state.q) url.searchParams.set('q', this.state.q);
+    else url.searchParams.delete('q');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
   }
   spArticles() {
     return readArticlesFromDb();
@@ -93,6 +100,7 @@ export default class MaterialsLogic extends DCLogic {
       }),
       items: ALL.filter(matches).map(function (m, n) {
         return Object.assign({}, m, {
+          href: m.href && self.state.q ? m.href + '&' + new URLSearchParams({ q: self.state.q }) : m.href,
           date: m.date || '00 месяц 0000',
           img:
             m.cover ||

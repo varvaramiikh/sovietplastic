@@ -10,7 +10,7 @@ import { start } from './main.logic';
 
 startMetrika();
 let root: ReturnType<typeof createRoot> | undefined;
-void start((version) => {
+void start((version, retryCatalog) => {
   root ??= createRoot(document.getElementById('root')!);
-  root.render(<App key={version} />);
+  root.render(<App key={version} retryCatalog={retryCatalog} />);
 });

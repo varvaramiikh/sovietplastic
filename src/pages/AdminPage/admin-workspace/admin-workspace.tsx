@@ -137,7 +137,7 @@ export default function AdminWorkspace({ section }: { section: AdminPageSection 
           followSectionLink={followSectionLink}
           open={navOpen}
         />
-        <main className="adminMain">
+        <main className="adminMain" id="workspace-main" tabIndex={-1}>
           {section !== 'overview' && db.migrationRequired && (
             <p className="workspaceWarning" role="status">
               Обновление базы данных ещё не применено. Баннеры, вложения к материалам и блокировка пользователей

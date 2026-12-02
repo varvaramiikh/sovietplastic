@@ -12,7 +12,7 @@ export default function ArticleBreadcrumbs({ model: $v }: ArticleBreadcrumbsProp
         <span className="spArticleBreadcrumbsLabel" aria-hidden="true">
           /
         </span>
-        <Link className="spArticleBreadcrumbsLink2" href="/articles">
+        <Link className="spArticleBreadcrumbsLink2" href={$v.materialsHref}>
           Материалы
         </Link>
         <span className="spArticleBreadcrumbsLabel2" aria-hidden="true">

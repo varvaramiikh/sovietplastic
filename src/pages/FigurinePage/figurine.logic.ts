@@ -2,6 +2,7 @@
 import { WishlistLogic } from '@/features/wishlist/model/wishlist-logic';
 import { readFiguresFromDb } from '@/entities/figurine/model/figures-from-db';
 import { demoFigurineFigures } from '@/data/demo/demoFigurineFigures';
+import { isStaticDemo } from '@/shared/lib/urls';
 import { showPublicCategories } from '@/shared/lib/features';
 
 export default class FigurineLogic extends WishlistLogic {
@@ -10,7 +11,8 @@ export default class FigurineLogic extends WishlistLogic {
     let requested = null;
     try {
       const query = new URLSearchParams(window.location.search);
-      requested = query.has('id') ? query.get('id') : window.localStorage.getItem('sp-item');
+      requested = query.get('id');
+      if (requested === null && isStaticDemo) requested = window.localStorage.getItem('sp-item');
     } catch {}
     const id =
       /^[1-9][0-9]*$/.test(requested || '') && Number.isSafeInteger(Number(requested)) ? Number(requested) : null;
@@ -47,9 +49,7 @@ export default class FigurineLogic extends WishlistLogic {
       return tags.map(function (t) {
         return Object.assign({}, t, {
           cls: self.tagCls(t.weight),
-          go: function () {
-            self.spStore('sp-tag', t.label);
-          },
+          href: '/catalog?' + new URLSearchParams({ tag: t.label }),
         });
       });
     };

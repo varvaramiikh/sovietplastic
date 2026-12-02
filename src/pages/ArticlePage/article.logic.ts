@@ -8,12 +8,15 @@ export default class ArticleLogic extends DCLogic {
   renderVals() {
     if (isStaticDemo) return {};
     const infos = (readServerDb()?.infos || []).filter((info) => info.visible !== false);
-    const requested = new URLSearchParams(window.location.search).get('id');
-    const article = requested ? infos.find((a) => String(a.id) === requested) : infos[0];
+    const query = new URLSearchParams(window.location.search);
+    const requested = query.get('id');
+    const search = query.get('q');
+    const article = requested === null ? infos[0] : infos.find((a) => String(a.id) === requested);
     const files = (readServerDb()?.materialFiles || []).filter((file) => file.infoId === article?.id);
     const cover = files.find((file) => file.mime?.startsWith('image/'));
     return {
       live: true,
+      materialsHref: search ? '/articles?' + new URLSearchParams({ q: search }) : '/articles',
       article,
       cover,
       files: files.filter((file) => file !== cover),

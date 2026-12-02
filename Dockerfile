@@ -22,6 +22,8 @@ COPY package.json package-lock.json ./
 COPY --from=production-dependencies /app/node_modules ./node_modules
 COPY wserver ./wserver
 COPY shared ./shared
+COPY --from=build /app/dist/index.html /app/index.html
+ENV APP_SHELL_PATH=/app/index.html
 
 USER node
 CMD ["node", "wserver/server.mjs"]

@@ -35,10 +35,10 @@ export default function CatalogSort({ model: $v }: CatalogSortProps) {
             aria-haspopup="listbox"
             aria-controls="catalog-sort-options"
             aria-expanded={$v?.sortExpanded}
-            aria-labelledby="cat-sort-label"
+            aria-labelledby="cat-sort-label cat-sort-value"
             onClick={$v?.toggleSort}
           >
-            <span className="catalogControlText">{$v?.sortLabel}</span>
+            <span className="catalogControlText" id="cat-sort-value">{$v?.sortLabel}</span>
             <Icon
               name="catalogIcon1"
               aria-hidden="true"

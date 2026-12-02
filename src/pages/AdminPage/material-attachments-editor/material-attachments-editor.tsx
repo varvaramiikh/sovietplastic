@@ -17,7 +17,7 @@ export default function MaterialAttachmentsEditor({
     <>
       <>
         <h2 className="awFormFieldsHeading2">Фотографии и PDF</h2>
-        <p className="adminSub">PDF, JPEG, PNG, WebP и GIF. До 1 ГБ на файл.</p>
+        <p className="adminSub">PDF, JPEG, PNG, WebP и GIF. До 1 ГиБ на файл.</p>
         <Field title="Загрузить файлы">
           <input
             className="awFormFieldsInput8"

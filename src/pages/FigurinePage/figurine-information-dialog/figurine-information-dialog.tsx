@@ -33,7 +33,7 @@ export default function FigurineInformationDialog({ model: $v }: FigurineInforma
                 {($v?.tags || []).map((tag, $index) => (
                   <Fragment key={$index}>
                     <li className="figurineListItem">
-                      <Link href="/catalog" onClick={tag?.go} className="siteTagc">
+                      <Link href={tag?.href} className="siteTagc">
                         <i className="spTagcDivider" aria-hidden="true"></i>
                         {tag?.label}
                       </Link>

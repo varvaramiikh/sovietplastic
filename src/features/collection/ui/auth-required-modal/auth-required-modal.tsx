@@ -18,7 +18,7 @@ export default function AuthRequiredModal({ gate }: AuthRequiredModalProps) {
         <Link href="/login" className="modalAction spMbtnLayout">
           Войти
         </Link>{' '}
-        <Link href="/login" className="modalTextButton spMlinkLayout">
+        <Link href="/login?mode=register" className="modalTextButton spMlinkLayout">
           Зарегистрироваться
         </Link>{' '}
       </div>

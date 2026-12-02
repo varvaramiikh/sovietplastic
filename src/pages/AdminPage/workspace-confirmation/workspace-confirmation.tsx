@@ -1,11 +1,17 @@
 import { type WorkspaceConfirmationProps } from './workspace-confirmation.logic';
 import styles from './workspace-confirmation.module.css';
+import { useModal } from '@/shared/ui/modal/modal.logic';
+import modalStyles from '@/shared/ui/modal/modal.module.css';
 
 export default function WorkspaceConfirmation({ confirmation, busy, setConfirmation }: WorkspaceConfirmationProps) {
+  const close = () => setConfirmation(null);
+  const { root, dialog } = useModal(close, modalStyles.scrollLocked, '[data-cancel]');
   return (
     <>
-      <div className={styles.backdrop}>
-        <section
+      <div className={styles.backdrop} ref={root}>
+        <div
+          ref={dialog}
+          tabIndex={-1}
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="workspaceConfirmTitle"
@@ -16,7 +22,7 @@ export default function WorkspaceConfirmation({ confirmation, busy, setConfirmat
           </h2>
           <p className="awModalText">{confirmation.text}</p>
           <div className="workspaceActions">
-            <button type="button" className="adminGhost" onClick={() => setConfirmation(null)}>
+            <button type="button" className="adminGhost" data-cancel onClick={close}>
               Отмена
             </button>
             <button
@@ -31,7 +37,7 @@ export default function WorkspaceConfirmation({ confirmation, busy, setConfirmat
               {confirmation.button || 'Подтвердить'}
             </button>
           </div>
-        </section>
+        </div>
       </div>
     </>
   );

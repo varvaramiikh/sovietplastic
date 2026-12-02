@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { isIP } from 'node:net';
+import { lookup } from 'node:dns/promises';
 import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { validateAvatar } from './profile-avatar.mjs';
@@ -7,6 +8,7 @@ import { createUserStore } from './user-store.mjs';
 import { createCollectionStore } from './collection-store.mjs';
 import { createDataStore } from './data-store.mjs';
 import { createMaterialFiles } from './material-files.mjs';
+import { servePublicPage } from './public-page.mjs';
 
 export const userStore = createUserStore();
 export const collectionStore = userStore.pool ? createCollectionStore(userStore.pool) : null;
@@ -23,11 +25,16 @@ async function withCatalogSettings(snapshot) {
 }
 const sessions = new Map(), codes = new Map(), grants = new Map(), limits = new Map();
 const trustLocalProxy = process.env.TRUST_LOCAL_PROXY === 'true';
-function clientIp(req) {
+const trustedProxyHost = process.env.TRUST_PROXY_HOST;
+async function clientIp(req) {
   const address = req.socket.remoteAddress;
   const forwarded = req.headers['x-real-ip'];
   if (trustLocalProxy && address === '127.0.0.1' && typeof forwarded === 'string' && isIP(forwarded)) {
     return forwarded;
+  }
+  if (trustedProxyHost && typeof forwarded === 'string' && isIP(forwarded)) {
+    const proxies = await lookup(trustedProxyHost, { all: true }).catch(() => []);
+    if (proxies.some(proxy => proxy.address === address)) return forwarded;
   }
   return address;
 }
@@ -66,6 +73,7 @@ export const server = createServer(async (req, res) => {
   try {
     if(req.headers.origin && req.headers.origin !== `http://${req.headers.host}` && !appOrigins.has(req.headers.origin)) fail(403, 'Недопустимый источник запроса.');
     const path = req.url?.split('?')[0];
+    if (/^\/(figurine|article)\/?$/.test(path || '') && await servePublicPage(req, res, dataStore)) return;
     if (path === '/api/account/collection' || path === '/api/account/notes') {
       let body;
       if (req.method === 'POST') {
@@ -169,7 +177,7 @@ export const server = createServer(async (req, res) => {
           fail(400, 'Введите текущий пароль.');
         if (typeof body.newPassword !== 'string' || body.newPassword.length < 8 || body.newPassword.length > 128)
           fail(400, 'Новый пароль должен содержать от 8 до 128 символов.');
-        checkAuthRate(clientIp(req));
+        checkAuthRate(await clientIp(req));
         if (body.currentPassword.length > 128 || !verify(body.currentPassword, user.password))
           fail(400, 'Текущий пароль введён неверно.');
         passwordChange = { previous: user.password, next: hash(body.newPassword) };
@@ -192,7 +200,7 @@ export const server = createServer(async (req, res) => {
       '/api/auth/logout', '/api/auth/login', '/api/auth/register', '/api/auth/register/start',
       '/api/auth/register/verify', '/api/auth/forgot', '/api/auth/reset', '/api/auth/reset/verify',
     ].includes(path)) fail(404, 'Адрес не найден.');
-    checkAuthRate(clientIp(req));
+    checkAuthRate(await clientIp(req));
     let raw = ''; for await (const chunk of req) { raw += chunk; if(Buffer.byteLength(raw) > 16384) fail(413, 'Слишком большой запрос.'); }
     let body; try { body = JSON.parse(raw || '{}'); } catch { fail(400, 'Некорректные данные.'); }
     if(path === '/api/auth/logout') { sessions.delete(digest(tokenFrom(req) || '')); return reply(200, {}, { 'Set-Cookie': 'sp_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0' }); }
@@ -272,7 +280,7 @@ server.on('close', () => { void userStore.close(); });
 if(process.env.NODE_ENV !== 'test') {
   try {
     await userStore.check();
-    server.listen(Number(process.env.AUTH_PORT || 3001), '127.0.0.1', () => console.log(`Auth API: http://127.0.0.1:${process.env.AUTH_PORT || 3001} (${userStore.kind})`));
+    server.listen(Number(process.env.AUTH_PORT || 3001), process.env.AUTH_HOST || '127.0.0.1', () => console.log(`Auth API: http://127.0.0.1:${process.env.AUTH_PORT || 3001} (${userStore.kind})`));
   } catch (e) {
     console.error('Не удалось подключить хранилище пользователей:', e.code === 'STORAGE_MIGRATION_REQUIRED' ? e.message : e.code || 'connection error');
     await userStore.close(); process.exitCode = 1;

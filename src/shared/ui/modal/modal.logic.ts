@@ -7,7 +7,7 @@ export interface ModalProps {
   children: ReactNode;
 }
 
-export function useModal(onClose: ModalProps['onClose'], scrollLockedClass: string) {
+export function useModal(onClose: ModalProps['onClose'], scrollLockedClass: string, initialFocus?: string) {
   const root = useRef<HTMLDivElement>(null),
     dialog = useRef<HTMLDivElement>(null),
     close = useRef(onClose);
@@ -40,7 +40,9 @@ export function useModal(onClose: ModalProps['onClose'], scrollLockedClass: stri
     const wasLocked = document.body.classList.contains(scrollLockedClass);
     document.body.classList.add(scrollLockedClass);
     const first =
-      box.querySelector<HTMLElement>('input:not(:disabled),textarea:not(:disabled)') || focusable()[0] || box;
+      (initialFocus && box.querySelector<HTMLElement>(initialFocus)) ||
+      box.querySelector<HTMLElement>('input:not(:disabled),textarea:not(:disabled)') ||
+      focusable()[0] || box;
     first.focus({ preventScroll: true });
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -74,6 +76,6 @@ export function useModal(onClose: ModalProps['onClose'], scrollLockedClass: stri
       if (!wasLocked) document.body.classList.remove(scrollLockedClass);
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
-  }, []);
+  }, [initialFocus, scrollLockedClass]);
   return { root, dialog };
 }
