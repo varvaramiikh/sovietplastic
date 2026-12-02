@@ -30,6 +30,7 @@ services:
         source: ./docker/restore.sh
         target: /restore.sh
         read_only: true
+      - ./database/migrations:/migrations:ro
       - type: bind
         source: ${DB_BACKUP:-./database/import/carbol-release-latest.backup}
         target: /backup/carbol.backup
@@ -75,6 +76,7 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:${WEB_PORT:-8080}:8080"
+      - "127.0.0.1:${WEB_PROXY_PORT:-8081}:8081"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
       interval: 30s

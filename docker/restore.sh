@@ -26,7 +26,7 @@ case "$database_state" in
   *) echo 'The PostgreSQL database has an incomplete schema. Check the volume before retrying.' >&2; exit 1 ;;
 esac
 
-psql -X -v ON_ERROR_STOP=1 --single-transaction <<'SQL'
+psql -X -v ON_ERROR_STOP=1 --single-transaction -f /migrations/001-auth-state.sql -f - <<'SQL'
 \getenv app_password DB_PASSWORD
 SELECT 'CREATE ROLE karbolit_app LOGIN'
 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'karbolit_app')\gexec

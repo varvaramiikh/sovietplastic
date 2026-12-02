@@ -5,10 +5,8 @@ import '@fontsource/onest/400.css';
 import '@fontsource/onest/500.css';
 import '@fontsource/onest/600.css';
 import App from '@/app/App.tsx';
-import { startMetrika } from '@/shared/lib/metrika';
 import { start } from './main.logic';
 
-startMetrika();
 let root: ReturnType<typeof createRoot> | undefined;
 void start((version, retryCatalog) => {
   root ??= createRoot(document.getElementById('root')!);

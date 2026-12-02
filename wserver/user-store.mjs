@@ -31,25 +31,20 @@ export function createUserStore() {
       kind: 'postgres',
       pool,
       async findById(id) { return normalize((await pool.query(userQuery + ' WHERE u.id=$1', [id])).rows[0]); },
-      async findByEmail(email) { return normalize((await pool.query(userQuery + ' WHERE lower(u.email)=$1 ORDER BY u.id LIMIT 1', [email])).rows[0]); },
+      async findByEmail(email, db = pool) { return normalize((await db.query(userQuery + ' WHERE lower(u.email)=$1 ORDER BY u.id LIMIT 1', [email])).rows[0]); },
       async avatarBytes(id) { return (await pool.query('SELECT image FROM public.user_avatar WHERE user_id=$1', [id])).rows[0]?.image; },
-      async create({ name, email, password }) {
-        const client = await pool.connect();
-        try {
-          await client.query('BEGIN');
-          await client.query('LOCK TABLE public.users IN SHARE ROW EXCLUSIVE MODE');
-          if ((await client.query('SELECT 1 FROM public.users WHERE lower(email)=lower($1)', [email])).rowCount) conflict();
-          const legacy = (await client.query("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='users' AND column_name='default_currency') AS present")).rows[0].present;
-          const result = await client.query(
-            `INSERT INTO public.users (name,email,password,is_admin,create_date,modify_date${legacy ? ',default_currency' : ''}) VALUES ($1,$2,$3,false,now(),now()${legacy ? ',0' : ''}) RETURNING *`,
-            [name, email, password],
-          );
-          await client.query('COMMIT');
-          return normalize(result.rows[0]);
-        } catch (e) { await client.query('ROLLBACK'); throw e; }
-        finally { client.release(); }
+      async create({ name, email, password }, client) {
+        // Registration consumes the verification grant in the same transaction.
+        await client.query('LOCK TABLE public.users IN SHARE ROW EXCLUSIVE MODE');
+        if ((await client.query('SELECT 1 FROM public.users WHERE lower(email)=lower($1)', [email])).rowCount) conflict();
+        const legacy = (await client.query("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='users' AND column_name='default_currency') AS present")).rows[0].present;
+        const result = await client.query(
+          `INSERT INTO public.users (name,email,password,is_admin,create_date,modify_date${legacy ? ',default_currency' : ''}) VALUES ($1,$2,$3,false,now(),now()${legacy ? ',0' : ''}) RETURNING *`,
+          [name, email, password],
+        );
+        return normalize(result.rows[0]);
       },
-      async updateProfile(id, { name, avatar, passwordChange }) {
+      async updateProfile(id, { name, avatar, passwordChange }, updateSession) {
         const client = await pool.connect();
         try {
           await client.query('BEGIN');
@@ -70,6 +65,7 @@ export function createUserStore() {
             );
           }
           const user = normalize((await client.query(userQuery + ' WHERE u.id=$1', [id])).rows[0]);
+          await updateSession?.(client);
           await client.query('COMMIT');
           return user;
         } catch (e) {
@@ -77,8 +73,8 @@ export function createUserStore() {
           throw e;
         } finally { client.release(); }
       },
-      async setPassword(id, password, previousPassword) {
-        const result = await pool.query(
+      async setPassword(id, password, previousPassword, db = pool) {
+        const result = await db.query(
           'UPDATE public.users SET password=$1,modify_date=now() WHERE id=$2 AND password IS NOT DISTINCT FROM $3 AND is_blocked IS NOT TRUE',
           [password, id, previousPassword ?? null],
         );
@@ -87,9 +83,13 @@ export function createUserStore() {
       async check() {
         const { rows } = await pool.query(`SELECT to_regclass('public.user_avatar') IS NOT NULL
           AND to_regclass('public.user_collection_flag') IS NOT NULL
-          AND to_regclass('public.material_asset_chunk') IS NOT NULL AS ready`);
+          AND to_regclass('public.material_asset_chunk') IS NOT NULL AS ready,
+          to_regclass('public.auth_session') IS NOT NULL
+          AND to_regclass('public.auth_verification') IS NOT NULL AS auth_ready`);
         if (!rows[0].ready)
           throw Object.assign(new Error('Подключите базу с таблицами профиля и отметок коллекции.'), { code: 'STORAGE_MIGRATION_REQUIRED' });
+        if (!rows[0].auth_ready)
+          throw Object.assign(new Error('Выполните миграцию database/migrations/001-auth-state.sql.'), { code: 'STORAGE_MIGRATION_REQUIRED' });
         await pool.query(userQuery + ' LIMIT 0');
       },
       async close() { await pool.end(); },
@@ -114,7 +114,7 @@ export function createUserStore() {
       const user = { ...data, id: randomBytes(16).toString('hex'), isAdmin: false };
       users.push(user); save(users); return user;
     },
-    async updateProfile(id, { name, avatar, passwordChange }) {
+    async updateProfile(id, { name, avatar, passwordChange }, updateSession) {
       const previous = profileUpdates.get(id) || Promise.resolve();
       const update = previous.catch(() => {}).then(async () => {
         const owner = read().find(u => u.id === id);
@@ -128,6 +128,7 @@ export function createUserStore() {
           user.name = name;
           if (passwordChange) user.password = passwordChange.next;
           save(users);
+          await updateSession?.();
         } catch (e) {
           await undo();
           throw e;

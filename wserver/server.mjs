@@ -5,6 +5,7 @@ import { randomBytes, randomInt, scryptSync, timingSafeEqual, createHash } from 
 import nodemailer from 'nodemailer';
 import { validateAvatar } from './profile-avatar.mjs';
 import { createUserStore } from './user-store.mjs';
+import { createAuthStore } from './auth-store.mjs';
 import { createCollectionStore } from './collection-store.mjs';
 import { createDataStore } from './data-store.mjs';
 import { createMaterialFiles } from './material-files.mjs';
@@ -23,11 +24,12 @@ async function withCatalogSettings(snapshot) {
   const [db, showCatalogTypes] = await Promise.all([snapshot, dataStore.readCatalogTypesVisibility()]);
   return { db: { ...db, showCatalogTypes } };
 }
-const sessions = new Map(), codes = new Map(), grants = new Map(), limits = new Map();
+const authStore = createAuthStore(userStore.pool);
+const limits = new Map();
 const trustLocalProxy = process.env.TRUST_LOCAL_PROXY === 'true';
 const trustedProxyHost = process.env.TRUST_PROXY_HOST;
 async function clientIp(req) {
-  const address = req.socket.remoteAddress;
+  const address = req.socket.remoteAddress?.replace(/^::ffff:(?=\d)/, '');
   const forwarded = req.headers['x-real-ip'];
   if (trustLocalProxy && address === '127.0.0.1' && typeof forwarded === 'string' && isIP(forwarded)) {
     return forwarded;
@@ -48,12 +50,26 @@ function checkAuthRate(key) {
   }
   if (++limit.count > 60) fail(429, 'Слишком много запросов. Попробуйте через 10 минут.');
 }
-const configured = () => !!(process.env.SMTP_USER && process.env.SMTP_PASS);
-export const mail = nodemailer.createTransport({ host: process.env.SMTP_HOST || 'smtp.yandex.ru', port: Number(process.env.SMTP_PORT || 465), secure: true, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }, connectionTimeout: 10000, socketTimeout: 15000 });
-const cookie = token => `sp_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800${process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`;
+const useMailpit = process.env.SMTP_MAILPIT === 'true';
+if (useMailpit && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(process.env.APP_ORIGIN || '')) {
+  throw new Error('Mailpit доступен только на локальном HTTP-стенде.');
+}
+const mailConfigured = () => useMailpit || !!(process.env.SMTP_USER && process.env.SMTP_PASS);
+const smtpPort = Number(process.env.SMTP_PORT || 465);
+export const mail = nodemailer.createTransport({
+  ...(useMailpit
+    ? { host: 'mailpit', port: 1025 }
+    : { host: process.env.SMTP_HOST || 'smtp.yandex.ru', port: smtpPort, secure: smtpPort === 465,
+        requireTLS: smtpPort !== 465, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } }),
+  connectionTimeout: 10000,
+  socketTimeout: 15000,
+});
+const cookie = (token, maxAge = 604800) => `sp_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${process.env.COOKIE_SECURE === 'true' ? '; Secure' : ''}`;
 const tokenFrom = req => /(?:^|; )sp_session=([^;]*)/.exec(req.headers.cookie || '')?.[1];
 async function sessionUser(req) {
-  const session = sessions.get(digest(tokenFrom(req) || ''));
+  const token = tokenFrom(req);
+  if (!/^[a-f0-9]{64}$/.test(token || '')) return null;
+  const session = await authStore.findSession(digest(token));
   if (!session || session.expires <= Date.now()) return null;
   const user = await userStore.findById(session.userId);
   return user && !user.isBlocked && session.passwordDigest === digest(user.password || '') ? user : null;
@@ -66,7 +82,116 @@ if (process.env.APP_ORIGIN) {
     appOrigins.add(localOrigin.origin);
   }
 }
-setInterval(() => { const now = Date.now(); for(const map of [sessions, codes, grants, limits]) for(const [key,value] of map) if(value.expires < now) map.delete(key); }, 60000).unref();
+const cleanup = setInterval(() => {
+  const now = Date.now();
+  for (const [key, limit] of limits) if (limit.expires <= now) limits.delete(key);
+  void authStore.prune(now).catch(error => console.error('Auth cleanup failed:', error.code || 'internal error'));
+}, 60000);
+cleanup.unref();
+const invalidCode = 'Код неверен или истёк. Запросите новый код.';
+const invalidGrant = 'Сначала подтвердите код из письма. Если срок истёк, запросите новый код.';
+
+async function startVerification(purpose, email) {
+  if (!mailConfigured()) fail(503, 'Отправка писем временно недоступна.');
+  const challengeId = randomBytes(32).toString('hex');
+  const challengeHash = digest(challengeId);
+  const code = String(randomInt(100000, 1000000));
+  const shouldSend = await authStore.verification({ purpose, email }, async (row, client) => {
+    const user = await userStore.findByEmail(email, client);
+    if (purpose === 'register' && user) fail(409, 'Почта уже используется. Войдите в аккаунт.');
+    const now = Date.now();
+    if (now - row.state.created < 60000) fail(429, 'Повторный код можно запросить через минуту.');
+    return {
+      save: {
+        ...row, challengeHash, grantHash: null, expires: now + 600000,
+        state: { created: now, tries: 0, codeHash: digest(challengeId + code), userId: user?.id },
+      },
+      value: purpose === 'register' || Boolean(user && !user.isBlocked),
+    };
+  });
+  if (shouldSend) {
+    const register = purpose === 'register';
+    try {
+      await mail.sendMail({
+        from: useMailpit ? 'karbolit@example.invalid' : process.env.SMTP_FROM || process.env.SMTP_USER, to: email,
+        subject: (register ? 'Подтверждение почты' : 'Код восстановления') + ' — Советский пластик',
+        text: 'Код для ' + (register ? 'подтверждения почты' : 'восстановления пароля') + ': ' + code +
+          '\nКод действует 10 минут. Если вы не запрашивали ' + (register ? 'регистрацию' : 'восстановление') + ', проигнорируйте письмо.',
+      });
+    } catch {
+      await authStore.verification({ purpose, field: 'challengeHash', hash: challengeHash }, row => ({ remove: !!row }));
+      fail(502, 'Не удалось отправить письмо. Попробуйте позже.');
+    }
+  }
+  return {
+    challengeId,
+    message: purpose === 'register' ? 'Код отправлен. Он действует 10 минут.' :
+      'Если аккаунт с такой почтой существует, код отправлен. Он действует 10 минут.',
+  };
+}
+
+async function verifyCode(purpose, body) {
+  const challengeId = String(body.challengeId || '');
+  const code = String(body.code || '');
+  const verificationToken = await authStore.verification(
+    { purpose, field: 'challengeHash', hash: digest(challengeId) },
+    async (row, client) => {
+      if (!row || row.expires <= Date.now() || row.state.tries >= 5) return {};
+      row.state.tries += 1;
+      if (!/^\d{6}$/.test(code) || row.state.codeHash !== digest(challengeId + code)) return { save: row };
+      const user = await userStore.findByEmail(row.email, client);
+      if (row.expires <= Date.now() || (purpose === 'reset' && (!user || user.isBlocked || user.id !== row.state.userId))) return {};
+      if (purpose === 'register' && user) fail(409, 'Почта уже используется. Войдите в аккаунт.');
+      const token = randomBytes(32).toString('hex');
+      row.challengeHash = null;
+      row.grantHash = digest(token);
+      delete row.state.codeHash;
+      if (user) row.state.passwordDigest = digest(user.password || '');
+      return { save: row, value: token };
+    },
+  );
+  if (!verificationToken) fail(400, invalidCode);
+  return {
+    verificationToken,
+    message: purpose === 'register' ? 'Почта подтверждена. Заполните данные аккаунта.' : 'Код подтверждён. Задайте новый пароль.',
+  };
+}
+
+async function completeVerification(purpose, body, password) {
+  return authStore.verification(
+    { purpose, field: 'grantHash', hash: digest(String(body.verificationToken || '')) },
+    async (row, client) => {
+      if (!row || row.expires <= Date.now()) fail(400, invalidGrant);
+      const user = await userStore.findByEmail(row.email, client);
+      if (purpose === 'reset' && (!user || user.isBlocked || user.id !== row.state.userId ||
+          digest(user.password || '') !== row.state.passwordDigest)) {
+        fail(400, 'Подтверждение устарело. Запросите новый код.');
+      }
+      if (password.length < 8 || password.length > 128) fail(400, 'Пароль должен содержать от 8 до 128 символов.');
+      if (purpose === 'reset') {
+        if (!(await userStore.setPassword(user.id, hash(password), user.password, client))) {
+          fail(400, 'Подтверждение устарело. Запросите новый код.');
+        }
+        row.grantHash = null;
+        row.state = { created: row.state.created };
+        return { save: row };
+      }
+      const name = String(body.name || '').trim();
+      if (!name || name.length > 100) fail(400, 'Имя должно содержать от 1 до 100 символов.');
+      if (user) fail(409, 'Почта уже используется.');
+      const created = await userStore.create({ email: row.email, name, password: hash(password) }, client);
+      return { remove: true, value: { user: created, token: await openSession(created, client) } };
+    },
+  );
+}
+
+async function openSession(user, client) {
+  const token = randomBytes(32).toString('hex');
+  await authStore.saveSession(digest(token), {
+    userId: user.id, passwordDigest: digest(user.password || ''), expires: Date.now() + 604800000,
+  }, client);
+  return token;
+}
 
 export const server = createServer(async (req, res) => {
   const reply = (status, data, headers = {}) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers }); res.end(JSON.stringify(data)); };
@@ -182,11 +307,9 @@ export const server = createServer(async (req, res) => {
           fail(400, 'Текущий пароль введён неверно.');
         passwordChange = { previous: user.password, next: hash(body.newPassword) };
       }
-      const updated = await userStore.updateProfile(user.id, { name, avatar: body.avatar, passwordChange });
-      if (passwordChange) {
-        const session = sessions.get(digest(tokenFrom(req) || ''));
-        if (session) session.passwordDigest = digest(updated.password);
-      }
+      const updateSession = passwordChange && (client =>
+        authStore.updateSession(digest(tokenFrom(req)), digest(passwordChange.next), client));
+      const updated = await userStore.updateProfile(user.id, { name, avatar: body.avatar, passwordChange }, updateSession);
       return reply(200, { user: publicUser(updated) });
     }
     if(req.method === 'GET' && (path === '/api/auth/me' || path === '/api/auth/admin')) {
@@ -203,80 +326,36 @@ export const server = createServer(async (req, res) => {
     checkAuthRate(await clientIp(req));
     let raw = ''; for await (const chunk of req) { raw += chunk; if(Buffer.byteLength(raw) > 16384) fail(413, 'Слишком большой запрос.'); }
     let body; try { body = JSON.parse(raw || '{}'); } catch { fail(400, 'Некорректные данные.'); }
-    if(path === '/api/auth/logout') { sessions.delete(digest(tokenFrom(req) || '')); return reply(200, {}, { 'Set-Cookie': 'sp_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0' }); }
+    if (path === '/api/auth/logout') {
+      const token = tokenFrom(req);
+      if (token) await authStore.deleteSession(digest(token));
+      return reply(200, {}, { 'Set-Cookie': cookie('', 0) });
+    }
     if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'Некорректные данные.');
-    if (['/api/auth/register/verify', '/api/auth/reset/verify'].includes(path)) {
-      const purpose = path.includes('/register/') ? 'register' : 'reset';
-      const entry = codes.get(String(body.challengeId || ''));
-      if (!entry || entry.purpose !== purpose || entry.used || entry.expires <= Date.now() || ++entry.tries > 5 || !/^\d{6}$/.test(String(body.code || '')) || entry.hash !== digest(String(body.code)))
-        fail(400, 'Код неверен или истёк. Запросите новый код.');
-      const current = await userStore.findByEmail(entry.email);
-      if (entry.used || entry.expires <= Date.now()) fail(400, 'Код уже использован или истёк.');
-      if (purpose === 'reset' && (!current || current.isBlocked || current.id !== entry.userId)) fail(400, 'Код неверен или истёк. Запросите новый код.');
-      if (purpose === 'register' && current) fail(409, 'Почта уже используется. Войдите в аккаунт.');
-      entry.used = true;
-      const verificationToken = randomBytes(32).toString('hex');
-      grants.set(digest(verificationToken), { purpose, email: entry.email, userId: current?.id, passwordDigest: current ? digest(current.password || '') : null, expires: entry.expires, busy: false });
-      return reply(200, { verificationToken, message: purpose === 'register' ? 'Почта подтверждена. Заполните данные аккаунта.' : 'Код подтверждён. Задайте новый пароль.' });
+    if (path === '/api/auth/register/verify' || path === '/api/auth/reset/verify') {
+      return reply(200, await verifyCode(path.split('/')[3], body));
     }
-    const completion = ['/api/auth/register', '/api/auth/reset'].includes(path);
-    const grantKey = digest(String(body.verificationToken || ''));
-    const grant = completion ? grants.get(grantKey) : null;
-    if (completion && (!grant || grant.purpose !== (path.endsWith('/register') ? 'register' : 'reset') || grant.expires <= Date.now() || grant.busy)) fail(400, 'Сначала подтвердите код из письма. Если срок истёк, запросите новый код.');
-    const email = completion ? grant.email : String(body.email || '').trim().toLowerCase();
     const password = String(body.password || '');
-    if(!/^\S+@\S+\.\S+$/.test(email) || email.length > 254) fail(400, 'Проверьте электронную почту.');
-    let user = await userStore.findByEmail(email);
-    if(path === '/api/auth/forgot' || path === '/api/auth/register/start') {
-      if(!configured()) fail(503, 'Отправка писем ещё не настроена.');
-      const purpose = path.endsWith('/start') ? 'register' : 'reset';
-      if (purpose === 'register' && user) fail(409, 'Почта уже используется. Войдите в аккаунт.');
-      const previous = [...codes.values()].find(entry => entry.email === email && entry.purpose === purpose && Date.now() - entry.created < 60000);
-      if(previous) fail(429, 'Повторный код можно запросить через минуту.');
-      for (const [id, entry] of codes) if (entry.email === email && entry.purpose === purpose) codes.delete(id);
-      for (const [id, entry] of grants) if (entry.email === email && entry.purpose === purpose) grants.delete(id);
-      const code = String(randomInt(100000, 1000000));
-      const challengeId = randomBytes(32).toString('hex');
-      const entry = { purpose, email, userId: user?.id, hash: digest(code), created: Date.now(), expires: Date.now() + 600000, tries: 0, used: false };
-      codes.set(challengeId, entry);
-      if(purpose === 'register' || (user && !user.isBlocked)) {
-        const action = purpose === 'register' ? 'подтверждения почты' : 'восстановления пароля';
-        try { await mail.sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER, to: email, subject: `${purpose === 'register' ? 'Подтверждение почты' : 'Код восстановления'} — Советский пластик`, text: `Код для ${action}: ${code}\nКод действует 10 минут. Если вы не запрашивали ${purpose === 'register' ? 'регистрацию' : 'восстановление'}, проигнорируйте письмо.` }); }
-        catch { codes.delete(challengeId); fail(502, 'Не удалось отправить письмо. Попробуйте позже.'); }
-      }
-      return reply(200, { challengeId, message: purpose === 'register' ? 'Код отправлен. Он действует 10 минут.' : 'Если аккаунт с такой почтой существует, код отправлен. Он действует 10 минут.' });
+    if (path === '/api/auth/register' || path === '/api/auth/reset') {
+      const result = await completeVerification(path.split('/')[3], body, password);
+      if (path === '/api/auth/reset') return reply(200, { message: 'Пароль изменён. Войдите с новым паролем.' });
+      return reply(200, { user: publicUser(result.user) }, { 'Set-Cookie': cookie(result.token) });
     }
-    if(path === '/api/auth/reset') {
-      if (!user || user.isBlocked || user.id !== grant.userId || digest(user.password || '') !== grant.passwordDigest) fail(400, 'Подтверждение устарело. Запросите новый код.');
-      if(password.length < 8 || password.length > 128) fail(400, 'Пароль должен содержать от 8 до 128 символов.');
-      if (grant.busy || grants.get(grantKey) !== grant) fail(400, 'Подтверждение уже используется.');
-      grant.busy = true;
-      try {
-        if (!(await userStore.setPassword(user.id, hash(password), user.password)))
-          fail(400, 'Подтверждение устарело. Запросите новый код.');
-        grants.delete(grantKey);
-      }
-      finally { grant.busy = false; }
-      for(const [token, session] of sessions) if(session.userId === user.id) sessions.delete(token);
-      return reply(200, { message: 'Пароль изменён. Войдите с новым паролем.' });
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email) || email.length > 254) fail(400, 'Проверьте электронную почту.');
+    if (path === '/api/auth/forgot' || path === '/api/auth/register/start') {
+      return reply(200, await startVerification(path.endsWith('/start') ? 'register' : 'reset', email));
     }
-    if(password.length < 8 || password.length > 128) fail(400, 'Пароль должен содержать от 8 до 128 символов.');
-    if(path.endsWith('/register')) {
-      const name = String(body.name || '').trim();
-      if (!name || name.length > 100) fail(400, 'Имя должно содержать от 1 до 100 символов.');
-      if(user) fail(409, 'Почта уже используется.');
-      if (grant.busy || grants.get(grantKey) !== grant) fail(400, 'Подтверждение уже используется.');
-      grant.busy = true;
-      try { user = await userStore.create({ email, name, password: hash(password) }); grants.delete(grantKey); }
-      finally { grant.busy = false; }
-    } else if(!user || !verify(password, user.password)) fail(401, 'Неверная почта или пароль.');
-    if(user.isBlocked) fail(403, 'Аккаунт заблокирован администратором.');
-    const token = randomBytes(32).toString('hex'); sessions.set(digest(token), { userId: user.id, passwordDigest: digest(user.password || ''), expires: Date.now() + 604800000 });
+    if (password.length < 8 || password.length > 128) fail(400, 'Пароль должен содержать от 8 до 128 символов.');
+    const user = await userStore.findByEmail(email);
+    if (!user || !verify(password, user.password)) fail(401, 'Неверная почта или пароль.');
+    if (user.isBlocked) fail(403, 'Аккаунт заблокирован администратором.');
+    const token = await openSession(user);
     reply(200, { user: publicUser(user) }, { 'Set-Cookie': cookie(token) });
   } catch(e) { if(!e.status) console.error('API request failed:', e.code || 'internal error'); if (!res.headersSent) reply(e.status || 500, { message: e.status ? e.message : 'Ошибка сервера. Попробуйте позже.' }); else res.destroy(); }
 });
 server.requestTimeout = 30 * 60 * 1000;
-server.on('close', () => { void userStore.close(); });
+server.on('close', () => { clearInterval(cleanup); void userStore.close(); });
 if(process.env.NODE_ENV !== 'test') {
   try {
     await userStore.check();

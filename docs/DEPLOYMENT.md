@@ -11,7 +11,7 @@
 | `karbolit-release-code.zip` | Исходники сайта и API, шаблон настроек и это руководство |
 | `carbol-release-latest.backup` | Свежий архив рабочей PostgreSQL 18 в формате Custom со вложениями и отметками коллекций. Используйте его для нового развёртывания |
 
-Архив базы содержит данные сайта. Храните его в закрытом каталоге вне корня Nginx. Пароль роли PostgreSQL создаётся на сервере. Пароль приложения для SMTP и доступ администратора сайта передаются по защищённому каналу отдельно. Для подключения счётчика `114800270` доступ к аккаунту Яндекса не требуется.
+Архив базы содержит данные сайта. Храните его в закрытом каталоге вне корня Nginx. Пароль роли PostgreSQL создаётся на сервере. Пароль приложения для SMTP и доступ администратора сайта передаются по защищённому каналу отдельно.
 
 ## 2. Восстановить базу и файлы
 
@@ -25,7 +25,13 @@
    ```
 
 3. Проверьте таблицы `figure`, `photo`, `info`, `users`, `banner`, `material_asset`, `material_asset_chunk`, `user_avatar`, `user_collection_flag` и `catalog_settings`. Их структура и данные уже входят в архив. Проверьте, что `info.visible` и `users.is_blocked` существуют, а `figure.kind_id` допускает NULL.
-4. Создайте роль приложения, например `karbolit_app`, с `LOGIN` и отдельным паролем. В `psql` команда `\password karbolit_app` запрашивает пароль интерактивно. Выдайте права в базе `carbol`.
+4. На новой и существующей базе примените миграцию авторизации из корня проекта.
+
+   ```bash
+   sudo -u postgres psql -d carbol -X -v ON_ERROR_STOP=1 --single-transaction -f database/migrations/001-auth-state.sql
+   ```
+
+   Создайте роль приложения, например `karbolit_app`, с `LOGIN` и отдельным паролем. В `psql` команда `\password karbolit_app` запрашивает пароль интерактивно. Выдайте права в базе `carbol`. При обновлении используйте имя существующей роли.
 
    ```sql
    GRANT CONNECT ON DATABASE carbol TO karbolit_app;
@@ -88,7 +94,7 @@ UMask=0027
 WantedBy=multi-user.target
 ```
 
-Включите автозапуск PostgreSQL и Nginx, а для API выполните `sudo systemctl daemon-reload` и `sudo systemctl enable --now karbolit`. Проверьте API командой `curl -fsS -o /dev/null http://127.0.0.1:3001/api/catalog`. Сессии и одноразовые коды хранятся в памяти процесса. После перезапуска потребуется войти заново. Для текущей реализации сохраните один процесс API.
+Включите автозапуск PostgreSQL и Nginx, а для API выполните `sudo systemctl daemon-reload` и `sudo systemctl enable --now karbolit`. Проверьте API командой `curl -fsS -o /dev/null http://127.0.0.1:3001/api/catalog`. После первого обновления потребуется войти и запросить ожидаемый код заново. Дальнейшие перезапуски API сохраняют действующие сессии, коды и подтверждения в PostgreSQL. Используйте один процесс API, чтобы ограничения частоты запросов учитывались совместно.
 
 ## 4. Настроить Nginx, DNS и HTTPS
 
@@ -97,6 +103,10 @@ WantedBy=multi-user.target
 ```nginx
 root /var/www/karbolit;
 index index.html;
+
+add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:" always;
+add_header X-Frame-Options SAMEORIGIN always;
+add_header Referrer-Policy strict-origin always;
 
 proxy_http_version 1.1;
 proxy_set_header Host $host;
@@ -143,6 +153,6 @@ location / {
 
 - Откройте главную, каталог, карточку статуэтки и материал по прямой ссылке. Проверьте фотографии и скачивание PDF.
 - Проверьте регистрацию и восстановление пароля с реальной почтой, сохранение аватара и отметки, вход обычным пользователем и администратором, загрузку вложения. Проверьте, что обычному пользователю недоступны данные админки.
-- В Метрике проверьте тестовый визит и запись Вебвизора на итоговом домене. Счётчик работает в обычной production-сборке на публичных страницах.
+- Проверьте заголовки CSP, X-Frame-Options и Referrer-Policy на главной и на карточке статуэтки, а также работу предпросмотра в админке.
 - Проверьте запуск Nginx, PostgreSQL и API после перезагрузки. Настройте внешние проверки главной страницы и `/api/catalog`, а также уведомление о заполнении диска.
 - Настройте регулярную копию PostgreSQL во внешнее закрытое хранилище. Проверьте восстановление в отдельной базе и окружении. Перед переключением сайта согласуйте короткое окно без записей, если после снятия копии кто-то продолжил менять рабочие данные.
