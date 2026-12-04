@@ -1,0 +1,18 @@
+:global(.siteReset){padding:0;border:0;background:transparent;color:#1B2A41;font-family:inherit;font-size:14px;font-weight:500;border-bottom:1px solid #A9B9D2;cursor:pointer}
+
+:global(.siteReset:hover){border-color:#1B2A41}
+
+:global(.spWrapGroup5.spWrapGroup5) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: end;
+}
+
+:global(.spWrapText.spWrapText) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+}

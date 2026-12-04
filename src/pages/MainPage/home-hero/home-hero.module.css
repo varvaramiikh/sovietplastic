@@ -1,0 +1,73 @@
+:global(.homeHeroBtn){position:relative;align-self:flex-start;display:inline-flex;align-items:center;gap:24px;height:48px;padding:0 20px;border:1px solid #1B2A41;border-radius:6px;background:transparent;color:#1B2A41!important;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+
+:global(.homeHeroBtn:hover > .kHeroBtnIcon){transform:translateX(4px)}
+
+:global(.homeHeroBtn:active){transform:scale(.96)}
+
+:global(.homeHero){position:relative;flex:1;min-height:0;margin-top:0;overflow:hidden;background:#DBE2EA;display:flex;flex-direction:column;justify-content:space-between;padding:56px 48px;box-sizing:border-box}
+
+:global(.homeHeroArt){position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 14% 0 0;pointer-events:none}
+
+@media (max-width:900px) {
+  :global(.homeHero){min-height:560px}
+}
+
+:global(.homeHero) { padding-left: var(--page-gutter); padding-right: var(--page-gutter); }
+
+@media (min-width:901px) and (max-width:1024px) {
+  :global(.homeHero) { min-height: 480px; }
+}
+
+@media (max-width:767px) {
+  :global(.homeHeroArt) { padding-right: 0; }
+  :global(.homeHeroArt .kHeroArtImage) { max-width: 70%; object-fit: contain; object-position: right bottom; }
+}
+
+@media (max-width:480px) {
+  :global(.homeHero) { min-height: 460px; padding-block: 40px; }
+  :global(.homeHero .kHeroTitle.kHeroTitle) { font-size: 5.35vw; line-height: 1.05; white-space: nowrap; }
+  :global(.homeHero .kHeroTitle span) { display: inline; padding-left: 0; }
+  :global(.homeHeroBtn) {
+    height: 46px;
+    padding-inline: 14px;
+    gap: 16px;
+    font-size: 12px;
+    letter-spacing: .08em;
+  }
+}
+
+:global(.kHeroArtImage.kHeroArtImage) {
+  height: 92%;
+  width: auto;
+  margin-bottom: 2%;
+}
+
+:global(.kHeroGroup2.kHeroGroup2) {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF 18%, rgba(255, 255, 255, 0.6) 34%, rgba(255, 255, 255, 0) 55%);
+  pointer-events: none;
+}
+
+:global(.kHeroTitle.kHeroTitle) {
+  position: relative;
+  margin: 0;
+  font-size: clamp(44px, 6.2vw, 96px);
+  font-weight: 500;
+  line-height: 0.84;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+:global(.kHeroLabel.kHeroLabel) {
+  display: block;
+}
+
+:global(.kHeroLabel2.kHeroLabel2) {
+  display: block;
+  padding-left: 8%;
+}
+
+:global(.kHeroLabel3.kHeroLabel3) {
+  display: block;
+}

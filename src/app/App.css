@@ -1,1 +1,61 @@
-/* Стили приложения; стили страниц подключаются при их отображении. */
+
+:root {
+  --page-gutter: max(48px, calc((100% - 1344px) / 2));
+  --site-header-gutter: min(48px, var(--page-gutter));
+  --site-brand-font-size: 19px;
+  --site-header-row-height: 70px;
+  --site-header-hover-color: #6381ac;
+  --site-brand-font-weight: 400;
+  --site-brand-line-height: 1.15;
+  --site-brand-letter-spacing: -.01em;
+  --site-brand-logo-height: 38px;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --site-header-row-height: 66px;
+    --site-brand-font-size: clamp(13px, 3.6vw, 16px);
+    --site-brand-logo-height: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root { --site-header-row-height: 60px; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { min-width: 320px; }
+img { max-width: 100%; }
+input, textarea, select { min-width: 0; }
+h1, h2, h3, p, dd { overflow-wrap: anywhere; }
+.pageContainer.pageContainer, .homeContainer.homeContainer {
+  padding-left: var(--page-gutter) !important;
+  padding-right: var(--page-gutter) !important;
+}
+.siteFooter.siteFooter {
+  padding-left: var(--page-gutter) !important;
+  padding-right: var(--page-gutter) !important;
+}
+nav[aria-label="Навигационная цепочка"] { flex-wrap: wrap; line-height: 1.6; }
+.siteText { overflow-wrap: anywhere; }
+
+@media (min-width: 1025px) and (max-width: 1279px) {
+  :root { --page-gutter: 32px; }
+}
+@media (max-width: 1024px) {
+  :root { --page-gutter: 24px; }
+}
+@media (max-width: 900px) {
+  :root { --page-gutter: 20px; }
+}
+@media (max-width: 480px) {
+  :root {
+    --page-heading-size: clamp(34px, 11vw, 48px);
+    --section-heading-size: clamp(28px, 9vw, 34px);
+  }
+  nav[aria-label="Навигационная цепочка"][aria-label] { font-size: 11px !important; }
+  main > .pageContainer, main > article > header.pageContainer { padding-top: 32px !important; }
+  .pageContainer .spWrapTitle.spWrapTitle, .pageContainer .spAuthTitle.spAuthTitle { line-height: .92; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

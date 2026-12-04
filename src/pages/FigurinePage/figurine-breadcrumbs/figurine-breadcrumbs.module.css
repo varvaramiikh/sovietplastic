@@ -1,0 +1,15 @@
+:global(.spWrapNavigation.spWrapNavigation) {
+  font-size: 13px;
+  color: #4E6488;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+:global(.spWrapLink2.spWrapLink2) {
+  color: #4E6488;
+}
+
+:global(.spWrapLink3.spWrapLink3) {
+  color: #4E6488;
+}

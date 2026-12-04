@@ -1,0 +1,26 @@
+:global(.workspaceTabs) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid #dce2ea;
+  margin: 24px 0;
+}
+
+:global(.workspaceTab) {
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #4e6488;
+  cursor: pointer;
+}
+
+:global(.isActiveAdminTab) {
+  border-bottom-color: #1b2a41;
+  color: #1b2a41;
+}
+
+@media (max-width:480px) {
+  :global(.workspaceTabs) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  :global(.workspaceTab) { flex: none; white-space: nowrap; }
+}

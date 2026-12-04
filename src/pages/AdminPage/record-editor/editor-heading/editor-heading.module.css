@@ -1,0 +1,19 @@
+:global(.workspaceFormHeading) {
+  margin: 24px 0;
+}
+
+:global(.workspaceFormHeading .adminH1) {
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+@media (max-width: 560px) {
+  :global(.workspaceFormHeading .adminH1) {
+    font-size: 26px;
+  }
+}
+@media (max-width: 480px) {
+  :global(.adminWorkspace .workspaceFormHeading .adminH1) { font-size: 22px; line-height: 1.1; }
+  :global(.workspaceFormHeading .workspaceActions) { width: 100%; }
+  :global(.workspaceFormHeading .workspaceActions button) { flex: 1; }
+}

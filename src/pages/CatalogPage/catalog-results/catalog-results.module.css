@@ -1,0 +1,41 @@
+:global(.catalogGroup .siteGrid){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+
+@media (min-width: 901px) and (max-width: 1279px) {
+  :global(.catalogGroup .siteGrid) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  :global(.catalogGroup .siteGrid) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 16px; }
+}
+
+@media (max-width: 600px) {
+  :global(.catalogGroup .siteGrid) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+}
+
+@media (max-width: 480px) {
+  :global(.catalogGroup .siteGrid) { gap: 20px 12px; }
+}
+
+:global(.spWrapGroup9.spWrapGroup9) {
+  margin-top: 40px;
+  padding: 56px 32px;
+  background: #F8FAFD;
+  border-radius: 8px;
+  text-align: center;
+}
+
+:global(.spWrapText2.spWrapText2) {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+:global(.spWrapText3.spWrapText3) {
+  margin: 10px 0 0;
+  font-size: 16px;
+  color: #4E6488;
+}
+
+:global(.spGridLayout.spGridLayout) {
+  margin-top: 40px;
+}

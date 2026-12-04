@@ -1,0 +1,10 @@
+:global(.workspaceUploadProgress) {
+  margin: 24px 0;
+}
+
+:global(.workspaceUploadProgress progress) {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  accent-color: #1b2a41;
+}

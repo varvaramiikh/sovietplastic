@@ -1,0 +1,132 @@
+.icon {
+  overflow: visible;
+}
+
+.shape {
+  pointer-events: none;
+}
+
+:global(.iconSize14By12) {
+  width: 14px;
+  height: 12px;
+}
+
+:global(.iconSize28By28) {
+  width: 28px;
+  height: 28px;
+}
+
+:global(.iconSize14By14) {
+  width: 14px;
+  height: 14px;
+}
+
+:global(.iconSize40By40) {
+  width: 40px;
+  height: 40px;
+}
+
+:global(.iconSize16By16) {
+  width: 16px;
+  height: 16px;
+}
+
+:global(.iconSize44By44) {
+  width: 44px;
+  height: 44px;
+}
+
+:global(.iconSize14By12) {
+  width: 14px;
+  height: 12px;
+}
+
+:global(.iconSize12By8) {
+  width: 12px;
+  height: 8px;
+}
+
+:global(.iconSize14By10) {
+  width: 14px;
+  height: 10px;
+}
+
+:global(.iconSize16By16) {
+  width: 16px;
+  height: 16px;
+}
+
+:global(.iconSize14By12) {
+  width: 14px;
+  height: 12px;
+}
+
+:global(.iconSize16By14) {
+  width: 16px;
+  height: 14px;
+}
+
+:global(.iconSize14By16) {
+  width: 14px;
+  height: 16px;
+}
+
+:global(.iconSize16By16) {
+  width: 16px;
+  height: 16px;
+}
+
+:global(.iconSize14By12) {
+  width: 14px;
+  height: 12px;
+}
+
+:global(.iconSize14By12) {
+  width: 14px;
+  height: 12px;
+}
+
+:global(.iconSize14By12) {
+  width: 14px;
+  height: 12px;
+}
+
+:global(.iconSize14By12) {
+  width: 14px;
+  height: 12px;
+}
+
+:global(.iconSize22By22) {
+  width: 22px;
+  height: 22px;
+}
+
+:global(.iconSize14By14) {
+  width: 14px;
+  height: 14px;
+}
+
+:global(.iconSize26By26) {
+  width: 26px;
+  height: 26px;
+}
+
+:global(.iconSize26By26) {
+  width: 26px;
+  height: 26px;
+}
+
+:global(.iconSize16By16) {
+  width: 16px;
+  height: 16px;
+}
+
+:global(.iconSize16By16) {
+  width: 16px;
+  height: 16px;
+}
+
+:global(.iconSize14By14) {
+  width: 14px;
+  height: 14px;
+}

@@ -1,0 +1,266 @@
+.adminWorkspace {
+  --workspace-header-height: var(--site-header-row-height);
+  font-family: 'Onest', system-ui, sans-serif;
+  color: #252932;
+  background: #fff;
+  min-height: 100vh;
+}
+
+.adminWorkspace .adminFormhead { top: var(--workspace-header-height); }
+.adminWorkspace .adminApp { min-height: calc(100vh - var(--workspace-header-height)); }
+
+@media (max-width: 380px) {
+  .adminWorkspace { --workspace-header-height: calc(var(--site-header-row-height) + 36px); }
+}
+
+@media (min-width: 1025px) {
+  .adminWorkspace .adminSide {
+    top: var(--workspace-header-height);
+    height: calc(100vh - var(--workspace-header-height));
+  }
+}
+
+.adminWorkspace button,
+.adminWorkspace input,
+.adminWorkspace select,
+.adminWorkspace textarea {
+  font: inherit;
+}
+.workspaceTopActions,
+.workspaceActions,
+.workspaceToolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.workspaceToolbar input:not([type='checkbox']),
+.workspaceToolbar select {
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #c9d1db;
+  border-radius: 6px;
+  background: #fff;
+  color: #252932;
+  max-width: 100%;
+}
+
+@supports (appearance: base-select) {
+  .adminWorkspace select,
+  .adminWorkspace select::picker(select) {
+    appearance: base-select;
+  }
+
+  .adminWorkspace select {
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .adminWorkspace select:open {
+    border-color: #6381ac;
+  }
+
+  .adminWorkspace select::picker-icon {
+    align-self: center;
+    color: #1b2a41;
+  }
+
+  .adminWorkspace select:open::picker-icon {
+    transform: rotate(180deg);
+  }
+
+  .adminWorkspace select::picker(select) {
+    max-inline-size: min(480px, calc(100vw - 24px));
+    max-block-size: min(320px, 50dvh);
+    margin-block: 4px;
+    padding: 5px;
+    border: 1px solid #c9d1db;
+    border-radius: 8px;
+    background: #fff;
+    color: #1b2a41;
+    box-shadow: 0 8px 24px rgb(27 42 65 / 14%);
+  }
+
+  .adminWorkspace select option {
+    align-items: center;
+    min-height: 36px;
+    padding: 8px 12px;
+    border-radius: 5px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .adminWorkspace select option:hover,
+  .adminWorkspace select option:focus-visible {
+    background: #eef2f8;
+  }
+
+  .adminWorkspace select option:checked {
+    background: #dce7f3;
+  }
+
+  .adminWorkspace select option::checkmark {
+    display: none;
+  }
+}
+.workspaceField input:not([type='checkbox']):not([type='radio']),
+.workspaceField select,
+.workspaceField textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #c9d1db;
+  border-radius: 6px;
+  background: #fff;
+  color: #252932;
+  min-height: 44px;
+}
+.workspaceField textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.workspaceCheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+.workspaceCheck input,
+.workspaceTags input,
+.workspaceColumns input {
+  accent-color: #1b2a41;
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.workspaceFigurePreview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 36px;
+}
+.workspaceFigurePreview > div:first-child {
+  background: #dbe2ea;
+  min-height: 420px;
+}
+.workspaceFigurePreview img {
+  display: block;
+  width: 100%;
+  height: 560px;
+  object-fit: cover;
+}
+.workspaceFigurePreview h2 {
+  font-size: 32px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.workspaceFigurePreview dl > div,
+.workspaceUserDetails > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 18px 0;
+}
+.workspaceFigurePreview dd,
+.workspaceUserDetails dd {
+  margin: 0;
+}
+.workspacePreviewTags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.workspacePreviewTags span {
+  border: 1px solid #c9d1db;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.workspaceFiles,
+.workspaceNotes,
+.workspaceLinked {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 28px 0;
+}
+.workspaceNotes h2,
+.workspaceLinked h2 {
+  font-size: 22px;
+  font-weight: 500;
+  margin: 0;
+}
+.workspaceMaterialPreview {
+  max-width: 800px;
+  font-size: 18px;
+  line-height: 1.65;
+}
+.workspaceMaterialPreview img {
+  max-width: 100%;
+  max-height: 700px;
+  object-fit: contain;
+}
+.workspaceMaterialPreview h2 {
+  line-height: 1.2;
+}
+.workspaceWarning,
+.workspaceError,
+.workspaceSuccess {
+  padding: 14px 18px;
+  border-radius: 6px;
+  line-height: 1.5;
+}
+.workspaceWarning {
+  background: #fff5d9;
+  color: #715814;
+}
+.workspaceError {
+  background: #f6ecec;
+  color: #8f4149;
+}
+.workspaceSuccess {
+  background: #edf3ee;
+  color: #386243;
+}
+.workspaceModal .workspaceActions {
+  margin-top: 24px;
+}
+@media (max-width: 900px) {
+  .adminWorkspace .adminApp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adminWorkspace .adminMain {
+    padding: 28px 20px 80px;
+  }
+  .workspaceGrid,
+  .workspaceFigurePreview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspaceFigurePreview img {
+    height: 420px;
+  }
+}
+
+.isPublished { color: #245c41; background: #dcefe3; }
+.isHidden { color: #85442e; background: #fae3d8; }
+
+
+.adminWorkspace .adminApp > *, .adminWorkspace .adminMain { min-width:0; }
+@media (max-width:1100px) {
+  .adminWorkspace .workspaceGrid, .workspaceFigurePreview { grid-template-columns:minmax(0,1fr); }
+}
+@media (min-width:901px) and (max-width:1024px) {
+  .adminWorkspace .adminApp { grid-template-columns:minmax(0,1fr); }
+  .adminWorkspace .adminMain { padding:28px 24px 80px; }
+}
+@media (max-width:767px) {
+  .workspaceGrid, .workspaceFigurePreview { grid-template-columns:minmax(0,1fr); }
+  .workspaceToolbar > *, .workspaceActions > * { max-width:100%; }
+  .workspaceFigurePreview img { height:auto; max-height:480px; }
+}
+
+@media (max-width:480px) {
+  .adminWorkspace .adminMain { padding: 20px 16px 64px; }
+  .adminWorkspace .adminH1 { font-size: 30px; }
+}

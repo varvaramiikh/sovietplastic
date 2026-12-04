@@ -1,0 +1,9 @@
+.badge {
+  composes: workspaceVisibility from global;
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}

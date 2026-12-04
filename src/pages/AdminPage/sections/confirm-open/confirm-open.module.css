@@ -1,0 +1,43 @@
+
+:global(.aModalBoxText.aModalBoxText) {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: #3E4A60;
+}
+
+:global(.aModalBoxGroup.aModalBoxGroup) {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: #F8FAFD;
+}
+
+:global(.aLabLayout.aLabLayout) {
+  margin: 0;
+}
+
+:global(.aModalBoxList.aModalBoxList) {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+:global(.aHintLayout.aHintLayout) {
+  margin: 6px 0 0;
+}
+
+:global(.aFLayout.aFLayout) {
+  margin-top: 14px;
+}
+
+:global(.aHintLayout2.aHintLayout2) {
+  margin: 8px 10px;
+}
+
+:global(.aRowLayout.aRowLayout) {
+  margin-top: 28px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}

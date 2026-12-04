@@ -1,0 +1,87 @@
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: carbol
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "carbol"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  restore:
+    image: postgres:18
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/restore.sh"]
+    environment:
+      PGHOST: db
+      PGDATABASE: carbol
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - type: bind
+        source: ./docker/restore.sh
+        target: /restore.sh
+        read_only: true
+      - ./database/migrations:/migrations:ro
+      - type: bind
+        source: ${DB_BACKUP:-./database/import/carbol-release-latest.backup}
+        target: /backup/carbol.backup
+        read_only: true
+        bind:
+          create_host_path: false
+
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    depends_on:
+      restore:
+        condition: service_completed_successfully
+    environment:
+      DB_HOST: db
+      DB_NAME: carbol
+      DB_USER: karbolit_app
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      AUTH_PORT: "3001"
+      APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:8080}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      AUTH_HOST: 0.0.0.0
+      TRUST_PROXY_HOST: web
+      MAX_MATERIAL_FILE_MB: "1024"
+      SMTP_HOST: ${SMTP_HOST:-smtp.yandex.ru}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/catalog', {signal: AbortSignal.timeout(4000)}).then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+      - "127.0.0.1:${WEB_PROXY_PORT:-8081}:8081"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

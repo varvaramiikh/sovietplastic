@@ -1,0 +1,40 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+:global(.siteModalBg) {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(27, 42, 65, 0.45);
+  cursor: pointer;
+}
+:global(.siteModalBox) {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 32px;
+  box-sizing: border-box;
+  box-shadow: 0 24px 64px rgba(27, 42, 65, 0.25);
+  animation: sitePop 0.2s ease;
+}
+
+
+:global(.siteModalBox) { max-height:calc(100dvh - 48px); overflow-y:auto; overscroll-behavior:contain; }
+:global(.siteModalBox.isCompactModal) { max-width: 360px; }
+@media (max-width:480px) {
+  .root { padding:12px; align-items:flex-end; }
+  :global(.siteModalBox) { padding:28px 20px 24px; max-height:calc(100dvh - 24px); }
+}
+.scrollLocked {
+  overflow: hidden;
+}

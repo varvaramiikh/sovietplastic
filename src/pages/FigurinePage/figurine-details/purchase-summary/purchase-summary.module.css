@@ -1,0 +1,41 @@
+:global(.spTopGroup4.spTopGroup4) {
+  margin-top: 28px;
+  max-width: 420px;
+  padding: 20px 24px;
+  border-radius: 8px;
+  background: #F8FAFD;
+}
+
+:global(.spTopGroup5.spTopGroup5) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+:global(.spTopText.spTopText) {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4E6488;
+}
+
+:global(.spColLayout2.spColLayout2) {
+  margin-top: 16px;
+  gap: 12px;
+}
+
+:global(.spRowLayout2.spRowLayout2) {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+:global(.spRowLayout3.spRowLayout3) {
+  font-size: 16px;
+  line-height: 24px;
+}

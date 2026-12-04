@@ -1,0 +1,9 @@
+.field {
+  composes: workspaceField from global;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 20px 0;
+  font-size: 14px;
+  color: #4e6488;
+}

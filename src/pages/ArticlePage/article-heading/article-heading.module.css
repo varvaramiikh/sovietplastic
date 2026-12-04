@@ -1,0 +1,18 @@
+:global(.siteText .articleTitle) { margin:0 0 24px; font-size: var(--page-heading-size, clamp(48px, 7vw, 104px)); font-weight:500; line-height:.85; letter-spacing:-.03em; text-transform:uppercase; }
+
+:global(.articleCover) { margin:32px 0; }
+
+:global(.articleCover img) { display:block; width:100%; height:auto; }
+
+@media (max-width:767px) {
+  :global(.siteText h1:not(.articleTitle)) { font-size:clamp(28px,6.5vw,42px) !important; line-height:1.1 !important; }
+}
+
+:global(.spTextText.spTextText) {
+  color: #4E6488;
+}
+
+@media (max-width:480px) {
+  :global(.siteText .articleTitle) { line-height: .92; }
+  :global(.articleCover) { margin-block: 24px; }
+}

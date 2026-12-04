@@ -1,0 +1,58 @@
+:global(.accountGroup .siteGrid){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+
+@media (min-width: 901px) and (max-width: 1279px) {
+  :global(.accountGroup .siteGrid) { gap: 24px; }
+}
+
+@media (max-width: 1024px) {
+  :global(.accountGroup .siteGrid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  :global(.accountGroup .siteGrid) { gap: 20px 16px; }
+}
+
+@media (max-width: 600px) {
+  :global(.accountGroup .siteGrid) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+}
+
+@media (max-width: 480px) {
+  :global(.accountGroup .siteGrid) { gap: 20px 12px; }
+}
+
+:global(.spWrapGroup5.spWrapGroup5) {
+  margin-top: 40px;
+  padding: 56px 32px;
+  background: #F8FAFD;
+  border-radius: 8px;
+  text-align: center;
+}
+
+:global(.spWrapText4.spWrapText4) {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+:global(.spWrapText5.spWrapText5) {
+  margin: 10px 0 0;
+  font-size: 16px;
+  color: #4E6488;
+}
+
+:global(.spWrapLink.spWrapLink) {
+  margin-top: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #A9B9D2;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:global(.spGridLayout.spGridLayout) {
+  margin-top: 48px;
+}

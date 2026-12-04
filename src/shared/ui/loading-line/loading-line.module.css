@@ -1,0 +1,36 @@
+:global(.loadingLine) {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  background: #fff;
+}
+
+:global(.loadingLineTrack) {
+  width: min(144px, 36vw);
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+:global(.loadingLineFill) {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: #1b2a41;
+  transform-origin: left center;
+  animation: loadingLineFill 1.1s cubic-bezier(.33, 0, .2, 1) infinite;
+}
+
+@keyframes loadingLineFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.loadingLineFill) {
+    animation: none;
+    transform: scaleX(.45);
+  }
+}

@@ -1,0 +1,8 @@
+.notes {
+  composes: workspaceNotes from global;
+}
+.paragraph {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}

@@ -1,0 +1,97 @@
+:global(.siteModal):has(.content) {
+  align-items: center;
+  padding: 12px;
+}
+
+:global(.siteModalBox):has(.content) {
+  width: max-content;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  max-height: 100%;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+:global(.siteModalBox):has(.content) > :global(.modalClose) {
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  background: #f8fafd;
+}
+
+.content {
+  --photo-gutters: 24px;
+  --photo-max-height: calc(100dvh - var(--photo-gutters));
+  position: relative;
+  width: min(1600px, calc(100vw - var(--photo-gutters)), calc(var(--photo-max-height) * var(--photo-ratio)));
+  aspect-ratio: var(--photo-ratio);
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.isZoomed {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.isZoomed::-webkit-scrollbar {
+  display: none;
+}
+
+.isZoomed .zoom {
+  width: 200%;
+  height: 200%;
+  cursor: zoom-out;
+}
+
+.isZoomed .zoom:active { cursor: grabbing; }
+
+.zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+  user-select: none;
+}
+
+.zoom:focus-visible { outline-offset: -3px; }
+.zoom:active { transform: none; }
+
+.touchHint {
+  display: none;
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border-radius: 50%;
+  background: #f8fafd;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  :global(.siteModal):has(.content) { padding: 6px; }
+  .content { --photo-gutters: 12px; }
+}
+
+@media (hover: none) {
+  .touchHint { display: block; }
+}

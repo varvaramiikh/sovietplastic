@@ -1,0 +1,105 @@
+
+:global(.aModalBoxLayout.aModalBoxLayout) {
+  max-width: 600px;
+}
+
+:global(.aAlertLayout.aAlertLayout) {
+  margin: 16px 0 0;
+}
+
+:global(.aModalBoxGroup.aModalBoxGroup) {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+:global(.aHintLayout.aHintLayout) {
+  margin: 8px 10px;
+}
+
+:global(.aHintLayout2.aHintLayout2) {
+  margin: 8px 10px;
+}
+
+:global(.aRowLayout.aRowLayout) {
+  gap: 10px;
+  cursor: pointer;
+}
+
+:global(.aRowCheckbox.aRowCheckbox) {
+  width: 18px;
+  height: 18px;
+  accent-color: #1B2A41;
+}
+
+:global(.aRowEmphasis.aRowEmphasis) {
+  font-weight: 500;
+}
+
+:global(.aTextareaLayout.aTextareaLayout) {
+  min-height: 70px;
+}
+
+:global(.aTextareaLayout2.aTextareaLayout2) {
+  min-height: 70px;
+}
+
+:global(.aTextareaLayout3.aTextareaLayout3) {
+  min-height: 70px;
+}
+
+:global(.aPhImgLayout.aPhImgLayout) {
+  max-width: 260px;
+  border-radius: 8px;
+}
+
+:global(.aGhostLayout.aGhostLayout) {
+  position: relative;
+  overflow: hidden;
+  align-self: flex-start;
+}
+
+:global(.aGhostInput.aGhostInput) {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+:global(.aHintLayout3.aHintLayout3) {
+  margin: 8px 10px;
+}
+
+:global(.aRowLayout2.aRowLayout2) {
+  gap: 10px;
+  cursor: pointer;
+}
+
+:global(.aRowCheckbox2.aRowCheckbox2) {
+  width: 18px;
+  height: 18px;
+  accent-color: #1B2A41;
+}
+
+:global(.aRowEmphasis2.aRowEmphasis2) {
+  font-weight: 500;
+}
+
+:global(.aHintLayout4.aHintLayout4) {
+  margin: 8px 10px;
+}
+
+:global(.aHintLayout5.aHintLayout5) {
+  margin: 8px 10px;
+}
+
+:global(.aMetaLayout.aMetaLayout) {
+  padding-top: 14px;
+  border-top: 1px solid #DCE2EA;
+}
+
+:global(.aRowLayout3.aRowLayout3) {
+  margin-top: 26px;
+  justify-content: flex-end;
+}

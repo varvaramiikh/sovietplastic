@@ -1,0 +1,44 @@
+:global(.spWrapLayout2.spWrapLayout2) {
+  padding: 48px 48px 56px;
+}
+
+:global(.spWrapNavigation2.spWrapNavigation2) {
+  font-size: 13px;
+  color: #4E6488;
+  display: flex;
+  gap: 10px;
+}
+
+:global(.spWrapLink.spWrapLink) {
+  color: #4E6488;
+}
+
+:global(.spWrapLink2.spWrapLink2) {
+  color: #4E6488;
+}
+
+:global(.spTextLayout2.spTextLayout2) {
+  margin-top: 48px;
+}
+
+:global(.spTextTitle2.spTextTitle2) {
+  margin: 0;
+  font-size: clamp(36px, 4.4vw, 60px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+:global(.spTextText6.spTextText6) {
+  margin: 28px 0 0;
+  font-size: 22px;
+  line-height: 33px;
+}
+
+:global(.spTextText7.spTextText7) {
+  margin: 24px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #4E6488;
+}

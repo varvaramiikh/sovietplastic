@@ -1,0 +1,147 @@
+:global(.workspaceTableWrap) {
+  container-type: inline-size;
+  border: 1px solid #dce2ea;
+  border-radius: 8px;
+}
+
+:global(.workspaceTableWrap[data-scrollable]) {
+  overflow-x: auto;
+}
+
+:global(.workspaceTable[data-figures]) {
+  --wide-column: 160px;
+  --compact-column: 120px;
+  width: calc(100% + var(--author-width, 0px) + var(--factory-width, 0px) + var(--photos-width, 0px) + var(--height-width, 0px) + var(--length-width, 0px));
+  table-layout: fixed;
+}
+
+.photoColumn { width: 11cqw; }
+.idColumn { width: 9cqw; }
+.nameColumn { width: 38cqw; }
+.mediumColumn { width: 15cqw; }
+.actionsColumn { width: 12cqw; }
+
+.extraColumn { width: var(--compact-column); }
+.extraColumn:is([data-column="author"], [data-column="factory"]) { width: var(--wide-column); }
+
+:global(.workspaceTable):has(.extraColumn[data-column="author"]) { --author-width: var(--wide-column); }
+:global(.workspaceTable):has(.extraColumn[data-column="factory"]) { --factory-width: var(--wide-column); }
+:global(.workspaceTable):has(.extraColumn[data-column="photos"]) { --photos-width: var(--compact-column); }
+:global(.workspaceTable):has(.extraColumn[data-column="height"]) { --height-width: var(--compact-column); }
+:global(.workspaceTable):has(.extraColumn[data-column="length"]) { --length-width: var(--compact-column); }
+
+:global(.workspaceTable) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+:global(.workspaceTable th),
+:global(.workspaceTable td) {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e6eaf0;
+  vertical-align: middle;
+}
+
+:global(.workspaceTable th) {
+  height: 48px;
+  padding-block: 0;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  background: #f8fafd;
+  color: #4e6488;
+}
+
+:global(.adminWorkspace .workspaceTable th button) {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: none;
+}
+
+:global(.workspaceTable td) {
+  min-width: 85px;
+}
+
+:global(.workspaceTable td:last-child) {
+  white-space: nowrap;
+}
+
+:global(.workspaceRowTitle) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #1b2a41;
+  text-align: left;
+  cursor: pointer;
+  min-width: 180px;
+}
+
+:global(.workspaceThumb) {
+  width: 54px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+:global(.workspaceBannerThumb) {
+  width: 140px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+:global(.workspaceEmpty) {
+  padding: 24px;
+}
+
+@container (max-width: 1120px) {
+  :global(.workspaceTable.workspaceTable :is(th, td)) {
+    min-width: 0;
+    padding-inline: clamp(3px, 1cqw, 12px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.workspaceTable td button) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.workspaceTable .workspaceVisibility) {
+    white-space: normal;
+    padding-inline: 4px;
+  }
+
+  :global(.workspaceTable :is(.workspaceThumb, .workspaceBannerThumb)) {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+:global(.workspaceTable[data-figures] :is(th, td)) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:global(.workspaceTable[data-figures] td button) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width:480px) {
+  :global(.workspaceTableWrap) { margin-inline: -16px; border-radius: 0; }
+}

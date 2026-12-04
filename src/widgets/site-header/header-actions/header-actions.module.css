@@ -1,0 +1,17 @@
+:global(.siteHeaderGroup2.siteHeaderGroup2) {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+@media (max-width: 900px) {
+  :global(.siteHeaderGroup2.siteHeaderGroup2) { gap: 24px; }
+}
+
+@media (min-width: 481px) and (max-width: 600px) {
+  :global(.siteHeaderGroup2.siteHeaderGroup2) { gap: 14px; }
+}
+
+@media (max-width: 480px) {
+  :global(.siteHeaderGroup2.siteHeaderGroup2) { display: contents; }
+}

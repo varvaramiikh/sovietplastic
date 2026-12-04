@@ -1,0 +1,82 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve, sep } from 'node:path';
+
+test('Email verification: expiry, attempts, resend, purpose binding, races and SMTP failure', async () => {
+  process.env.NODE_ENV = 'test';
+  delete process.env.DB_HOST;
+  process.env.SMTP_USER = 'test@example.invalid';
+  process.env.SMTP_PASS = 'test-only';
+  const directory = mkdtempSync(join(tmpdir(), 'karbolit-verification-'));
+  process.env.AUTH_DATA_DIR = directory;
+  const { server, mail, userStore } = await import('./server.mjs');
+  let sent, clock = 0;
+  const now = Date.now;
+  Date.now = () => now() + clock;
+  mail.sendMail = async message => { sent = message; return {}; };
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = 'http://127.0.0.1:' + server.address().port + '/api/auth/';
+  const call = async (path, body) => {
+    const response = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return { status: response.status, data: await response.json() };
+  };
+  const start = async email => {
+    const response = await call('register/start', { email });
+    assert.equal(response.status, 200, JSON.stringify(response.data));
+    return { challengeId: response.data.challengeId, code: sent.text.match(/\d{6}/)[0] };
+  };
+  try {
+    assert.equal((await call('register/start', { email: 'bad' })).status, 400);
+    const expired = await start('expired@example.invalid');
+    clock += 600001;
+    assert.equal((await call('register/verify', expired)).status, 400);
+    const attempts = await start('attempts@example.invalid');
+    for (let i = 0; i < 5; i++) assert.equal((await call('register/verify', { ...attempts, code: '000000' })).status, 400);
+    assert.equal((await call('register/verify', attempts)).status, 400, 'Five failures invalidate even the right code');
+    const first = await start('resend@example.invalid');
+    assert.equal((await call('register/start', { email: 'resend@example.invalid' })).status, 429);
+    clock += 61000;
+    const second = await start('resend@example.invalid');
+    assert.equal((await call('register/verify', first)).status, 400, 'Resending invalidates the old challenge');
+    const proof = await call('register/verify', second);
+    assert.equal(proof.status, 200);
+    clock += 61000;
+    await start('resend@example.invalid');
+    assert.equal((await call('register', { verificationToken: proof.data.verificationToken, login: 'resend', name: 'Test', password: 'TestPassword123' })).status, 400, 'Resending invalidates old completion proof');
+    const short = await start('proof-expiry@example.invalid');
+    const shortProof = await call('register/verify', short);
+    clock += 600001;
+    assert.equal((await call('register', { verificationToken: shortProof.data.verificationToken, login: 'expired', name: 'Test', password: 'TestPassword123' })).status, 400);
+    const race = await start('race@example.invalid');
+    const codes = await Promise.all([call('register/verify', race), call('register/verify', race)]);
+    assert.deepEqual(codes.map(r => r.status).sort(), [200, 400], 'Code redeemed once under concurrency');
+    const token = codes.find(r => r.status === 200).data.verificationToken;
+    const body = { verificationToken: token, login: 'race_test', name: 'Race', password: 'TestPassword123' };
+    const registrations = await Promise.all([call('register', body), call('register', body)]);
+    assert.deepEqual(registrations.map(r => r.status).sort(), [200, 400], 'Only one concurrent registration succeeds');
+    assert.ok(await userStore.findByEmail('race@example.invalid'));
+    const reset = await call('forgot', { email: 'race@example.invalid' });
+    const resetCode = { challengeId: reset.data.challengeId, code: sent.text.match(/\d{6}/)[0] };
+    assert.equal((await call('register/verify', resetCode)).status, 400);
+    const resetProof = await call('reset/verify', resetCode);
+    assert.equal(resetProof.status, 200);
+    clock += 600001;
+    assert.equal((await call('reset', { verificationToken: resetProof.data.verificationToken, password: 'ChangedPassword123' })).status, 400);
+    const expiredReset = await call('forgot', { email: 'race@example.invalid' });
+    const expiredResetCode = { challengeId: expiredReset.data.challengeId, code: sent.text.match(/\d{6}/)[0] };
+    clock += 600001;
+    assert.equal((await call('reset/verify', expiredResetCode)).status, 400);
+    mail.sendMail = async () => { throw Error('Simulated SMTP failure'); };
+    assert.equal((await call('register/start', { email: 'mail-error@example.invalid' })).status, 502);
+    assert.equal(await userStore.findByEmail('mail-error@example.invalid'), undefined);
+    mail.sendMail = async message => { sent = message; return {}; };
+    await start('mail-error@example.invalid');
+  } finally {
+    Date.now = now;
+    await new Promise(resolve => server.close(resolve));
+    if (!resolve(directory).startsWith(resolve(tmpdir()) + sep + 'karbolit-verification-')) throw Error('Unexpected fixture path');
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

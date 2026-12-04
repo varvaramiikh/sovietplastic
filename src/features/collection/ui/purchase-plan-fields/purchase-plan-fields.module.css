@@ -1,0 +1,120 @@
+.root {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0.45;
+  transition: opacity 0.25s ease;
+}
+:global(article:hover) .root,
+:global(article:has(:focus-visible)) .root,
+.root:global(:hover),
+.root:global(:focus-within) {
+  opacity: 1;
+}
+
+.root.details {
+  position: static;
+  margin: 8px 0 0;
+  background: #f8fafd;
+  opacity: 1;
+}
+
+.details dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+:global(.sitePlanF) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  cursor: text;
+}
+:global(.sitePlanPrice) {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+:global(.sitePlanPrice .sitePlanL) {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+:global(.sitePlanPrice .sitePlanIn) {
+  width: 42%;
+  min-width: 0;
+  flex: 0 0 42%;
+}
+:global(.sitePlanL) {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4e6488;
+}
+:global(.sitePlanIn) {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+:global(.sitePlanIn i) {
+  font-style: normal;
+  font-size: 15px;
+  color: #4e6488;
+}
+.root :global(input) {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #252932;
+  font-family: inherit;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+.root :global(input::placeholder) {
+  color: #a9b4c2;
+}
+.root :global(input:hover) {
+  border-bottom-color: #c9d1db;
+}
+.root :global(input:focus) {
+  outline: none;
+  border-bottom-color: #1b2a41;
+}
+:global(.sitePlanPrice input) {
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  :global(.figureCardMedia) .root {
+    position: static;
+    margin-top: 6px;
+    padding: 7px;
+  }
+  :global(.figureCardMedia .sitePlanPrice) { flex-direction: column; align-items: stretch; gap: 4px; }
+  :global(.figureCardMedia .sitePlanPrice .sitePlanIn) { flex: auto; width: auto; }
+  :global(.figureCardMedia .sitePlanL) { font-size: 9px; letter-spacing: .05em; }
+  :global(.figureCardMedia) .root input { font-size: 14px; text-align: left; }
+}
+
+@media (hover: none) {
+  .root { opacity: 1; }
+}

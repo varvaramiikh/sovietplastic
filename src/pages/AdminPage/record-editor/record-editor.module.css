@@ -1,0 +1,12 @@
+:global(.workspaceFormFields) {
+  border: 0;
+  margin: 0 0 28px;
+  padding: 0;
+  min-width: 0;
+}
+
+:global(.workspaceAudit) {
+  font-size: 13px;
+  color: #4e6488;
+  margin: 28px 0;
+}

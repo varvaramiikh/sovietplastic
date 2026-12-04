@@ -1,0 +1,13 @@
+:global(.spTextFigure2.spTextFigure2) {
+  margin: 32px 0;
+}
+
+:global(.spTextImage.spTextImage) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+:global(.spTextText3.spTextText3) {
+  margin: 24px 0;
+}
